@@ -15,10 +15,12 @@ BubbleMAP3D(
   radius = 0.42,
   min_group = 8,
   rare_relax = 3,
-  min_class = 150,
+  small_groups = TRUE,
+  min_class = 1,
   target_cells = NULL,
   interactive_cells = 60000,
   bw_frac = 0.045,
+  bw_adjust = 1,
   gridsize = 180,
   levels_norm = c(0.1, 0.25, 0.42, 0.6, 0.8),
   palette = NULL,
@@ -36,11 +38,13 @@ BubbleMAP3D(
   file = NULL,
   launch = TRUE,
   template = NULL,
-  seed = 42
+  seed = 42,
+  mark_radius = NULL
 )
 }
 \arguments{
-\item{object}{A Seurat object, or a data.frame with columns Dim1/Dim2 (or
+\item{object}{A Seurat object, a SingleCellExperiment (read as described in
+\code{?MANDALA}), or a data.frame with columns Dim1/Dim2 (or
 UMAP1/UMAP2), the label column, and one column per gene.}
 
 \item{gene}{Character vector of genes. All are computed and selectable in
@@ -56,13 +60,17 @@ metric behaves exactly as a gene does. At least one of \code{gene} or
 
 \item{label}{Column in \code{meta.data} holding the cell type.}
 
-\item{assay, layer}{Where to read expression from. \code{layer} is mapped to
-\code{slot} automatically on Seurat v3/v4. Use a normalized layer: raw
-counts make heights depend on sequencing depth.}
+\item{assay, layer}{Where to read expression from. Use a normalized layer:
+raw counts make heights depend on sequencing depth.}
 
 \item{radius, min_group, rare_relax}{Bubble grouping, as in \code{BubbleMAP()}.}
 
-\item{min_class}{Cell types with fewer cells are collapsed into "Other".}
+\item{small_groups}{Pool the cells left over after grouping into small
+bubbles, per cell type, so every cell is drawn, as in \code{BubbleMAP()}.
+FALSE leaves them out.}
+
+\item{min_class}{Cell types with fewer cells are collapsed into "Other", as
+is a type named "Unknown". The default, 1, keeps every other type.}
 
 \item{target_cells}{Optional cap-based stratified downsample before grouping.}
 
@@ -72,11 +80,17 @@ decide which cells share a bubble, so they cannot act on finished bubbles
 — the grouping has to be redone, and that needs the cells. A stratified
 subsample of this size is embedded; expression is stored sparsely, so the
 cost is modest (~1.5 MB at the default). Set NULL to omit it, which hides
-the two sliders and keeps the file small. The opening view always uses
-every cell; only the sliders work from the subsample.}
+the two sliders and keeps the file small. The opening bubbles use every
+cell; the sliders and point mode work from the subsample.}
 
 \item{bw_frac, gridsize, levels_norm}{Bandwidth fraction, grid size and
 normalized levels for the floor density contours.}
+
+\item{bw_adjust}{Multiplier on the contour bandwidth: one number for every
+cell type, or a named vector giving some types their own (types not named
+stay at 1). For example \code{c(Megakaryocyte = 2)} smooths only that
+type's outline twice as much. The contours only outline where each type
+lies; bubbles and their counts do not depend on them.}
 
 \item{palette}{Named vector of colours. The default reproduces
 \code{BubbleMAP()}'s automatic ramp, so the two figures agree as long as
@@ -92,7 +106,9 @@ from the 2-D call and pass it in:
 \item{elevation, shell, highlight_all, highlight_lifted, flat}{Initial state of the viewer
 controls. \code{flat = TRUE} opens overhead with height switched off,
 matching the \code{\link{BubbleMAP}} layout; the button toggles between
-them. Use \code{\link{BubbleMAP}} for a scripted, vector print figure.}
+them. Use \code{\link{BubbleMAP}} for a scripted, vector print figure.
+\code{shell} and \code{highlight_lifted} have no effect: types are
+contoured and highlighted with the C and H toggles in the viewer's legend.}
 
 \item{point_mode}{Open with every cell drawn as its own mark instead of
 pooled into bubbles. Used by \code{\link{SpatialMAP3D}}; the viewer's
@@ -110,6 +126,11 @@ Defaults to the first one supplied.}
 \item{template}{Path to the viewer template. NULL uses the packaged copy.}
 
 \item{seed}{Random seed for the greedy grouping pass.}
+
+\item{mark_radius}{Radius, in the embedding's units, that a full-size mark
+opens with; the viewer's Mark size slider scales from it. NULL (the
+default) keeps the viewer's own size, 1.67\\% of the plot extent.
+\code{\link{SpatialMAP3D}} sets it in point mode so spots do not overlap.}
 }
 \value{
 The path to the written HTML file, invisibly.

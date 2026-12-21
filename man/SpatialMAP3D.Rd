@@ -19,12 +19,15 @@ SpatialMAP3D(
   axes = NULL,
   title = NULL,
   interactive_cells = NULL,
+  spot_size = 0.275,
   ...
 )
 }
 \arguments{
-\item{object}{A Seurat object, or a data.frame carrying the coordinate
-columns, the label column and one column per gene.}
+\item{object}{A Seurat object, a SingleCellExperiment (read as described in
+\code{?MANDALA}; a SpatialExperiment brings its spatial coordinates), or a
+data.frame carrying the coordinate columns, the label column and one
+column per gene.}
 
 \item{gene}{Character vector of genes, selectable in the viewer.}
 
@@ -33,7 +36,9 @@ alongside the genes such as an ssGSEA score, a deconvolution proportion, a
 distance to a landmark. Often the more interesting axis for spatial data.}
 
 \item{image}{Name of the image / FOV to take coordinates from. Defaults to
-the first one present. Ignored when \code{coords} is given.}
+the first one present. Ignored when \code{coords} is given. A Visium
+image of class VisiumV2 (made by Seurat 5.1 or later) needs Seurat 5.1 or
+later.}
 
 \item{coords}{Length-2 character vector naming coordinate columns in
 \code{meta.data} (or in the data.frame). Use this when the coordinates
@@ -55,8 +60,13 @@ bottom-up. TRUE (the default) flips y so the tissue is not upside down.}
 \item{title}{Title shown in the viewer masthead.}
 
 \item{interactive_cells}{Number of cells shipped to the viewer for live
-regrouping and point mode. Defaults to every spot in point mode. NULL
+regrouping and point mode. Defaults to every spot in point mode. 0
 omits the cell table, which hides the two grouping sliders.}
+
+\item{spot_size}{Point mode only: the radius each spot is drawn with, as a
+fraction of the spacing between neighbouring spots. The default, 0.275,
+is the size of a Visium spot (55 micron spots on a 100 micron grid), so
+spots do not overlap. The viewer's Mark size slider scales from it.}
 
 \item{...}{Passed to \code{BubbleMAP3D()}: label, assay, layer, min_group,
 min_class, palette, elevation, shell, highlight_all, flat, template, file,
@@ -73,7 +83,7 @@ than an embedding. Coordinates come from a Seurat image / FOV, from named
 \details{
 Whether to pool the data into bubbles depends on the assay. Visium spots and
 segmented cells from imaging platforms are already the unit of measurement,
-so aggregating them discards the resolution the experiment was run for
+so aggregating them discards the resolution the experiment was run for.
 \code{mode = "point"} draws one mark per spot. For dense single-cell spatial
 with hundreds of thousands of cells, pooling is what makes the view legible.
 Both are available at once in the viewer via the "Original points" button,

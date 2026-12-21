@@ -5,7 +5,7 @@
 \alias{MANDALA-package}
 \title{MANDALA: Multiscale Aggregation and Neighborhood Data Analysis for Local Architecture in Spatial and Single Cell RNA Sequencing Study}
 \description{
-MANDALA provides intuitive solutions to visualizing differences among cells in single-cell and spatial RNA-seq datasets. Cells are aggregated into bubbles or hexagonal bins before rendering, so identity, local density, gene expression and metadata remain legible at atlas scale. Interactive viewers are written as self-contained HTML and allow exports into vector or high res PNG. Runs locally in R on Seurat v3, v4 and v5 objects.
+MANDALA provides intuitive solutions to visualizing differences among cells in single-cell and spatial RNA-seq datasets. Cells are aggregated into bubbles or hexagonal bins before rendering, so identity, local density, gene expression and metadata remain legible at atlas scale. Interactive viewers are written as self-contained HTML and allow exports into vector or high res PNG. Runs locally in R on Seurat (version 5.0.1 or later) and SingleCellExperiment objects.
 }
 \seealso{
 Useful links:
@@ -20,6 +20,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Nicolas Ho \email{nicolas.ho@uottawa.ca} (\href{https://orcid.org/0000-0002-3192-3049}{ORCID})
   \item Arvind Mer \email{amer@uottawa.ca} (\href{https://orcid.org/0000-0001-8510-7963}{ORCID}) [funder]
 }
 

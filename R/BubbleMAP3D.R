@@ -9,7 +9,8 @@
 #' is far too sparse for a per-cell Z axis still produces usable relief: the
 #' zero-inflation that flattens single cells is averaged away at bubble level.
 #'
-#' @param object A Seurat object, or a data.frame with columns Dim1/Dim2 (or
+#' @param object A Seurat object, a SingleCellExperiment (read as described in
+#'   \code{?MANDALA}), or a data.frame with columns Dim1/Dim2 (or
 #'   UMAP1/UMAP2), the label column, and one column per gene.
 #' @param gene Character vector of genes. All are computed and selectable in
 #'   the viewer; the first is shown on open unless \code{start_gene} is given.
@@ -20,11 +21,14 @@
 #'   \code{metric} is required.
 #' @param reduction Name of the reduction supplying the floor coordinates.
 #' @param label Column in \code{meta.data} holding the cell type.
-#' @param assay,layer Where to read expression from. \code{layer} is mapped to
-#'   \code{slot} automatically on Seurat v3/v4. Use a normalized layer: raw
-#'   counts make heights depend on sequencing depth.
+#' @param assay,layer Where to read expression from. Use a normalized layer:
+#'   raw counts make heights depend on sequencing depth.
 #' @param radius,min_group,rare_relax Bubble grouping, as in \code{BubbleMAP()}.
-#' @param min_class Cell types with fewer cells are collapsed into "Other".
+#' @param small_groups Pool the cells left over after grouping into small
+#'   bubbles, per cell type, so every cell is drawn, as in \code{BubbleMAP()}.
+#'   FALSE leaves them out.
+#' @param min_class Cell types with fewer cells are collapsed into "Other", as
+#'   is a type named "Unknown". The default, 1, keeps every other type.
 #' @param target_cells Optional cap-based stratified downsample before grouping.
 #' @param interactive_cells Number of cells shipped to the viewer so that
 #'   \code{radius} and \code{min_group} can be re-applied live. Those two
@@ -32,8 +36,8 @@
 #'   — the grouping has to be redone, and that needs the cells. A stratified
 #'   subsample of this size is embedded; expression is stored sparsely, so the
 #'   cost is modest (~1.5 MB at the default). Set NULL to omit it, which hides
-#'   the two sliders and keeps the file small. The opening view always uses
-#'   every cell; only the sliders work from the subsample.
+#'   the two sliders and keeps the file small. The opening bubbles use every
+#'   cell; the sliders and point mode work from the subsample.
 #' @param palette Named vector of colours. The default reproduces
 #'   \code{BubbleMAP()}'s automatic ramp, so the two figures agree as long as
 #'   both calls see the same cells (same \code{min_class}, same
@@ -44,11 +48,17 @@
 #' @param point_mode Open with every cell drawn as its own mark instead of
 #'   pooled into bubbles. Used by \code{\link{SpatialMAP3D}}; the viewer's
 #'   "Original points" button toggles it either way.
+#' @param mark_radius Radius, in the embedding's units, that a full-size mark
+#'   opens with; the viewer's Mark size slider scales from it. NULL (the
+#'   default) keeps the viewer's own size, 1.67\% of the plot extent.
+#'   \code{\link{SpatialMAP3D}} sets it in point mode so spots do not overlap.
 #' @param axes Axis captions. Defaults to the reduction key.
 #' @param elevation,shell,highlight_all,highlight_lifted,flat Initial state of the viewer
 #'   controls. \code{flat = TRUE} opens overhead with height switched off,
 #'   matching the \code{\link{BubbleMAP}} layout; the button toggles between
 #'   them. Use \code{\link{BubbleMAP}} for a scripted, vector print figure.
+#'   \code{shell} and \code{highlight_lifted} have no effect: types are
+#'   contoured and highlighted with the C and H toggles in the viewer's legend.
 #' @param start_gene Which marker to show on open — a gene or a metric.
 #'   Defaults to the first one supplied.
 #' @param file Where to write the HTML. Defaults to a temporary file.
@@ -56,6 +66,11 @@
 #'
 #' @param bw_frac,gridsize,levels_norm Bandwidth fraction, grid size and
 #'   normalized levels for the floor density contours.
+#' @param bw_adjust Multiplier on the contour bandwidth: one number for every
+#'   cell type, or a named vector giving some types their own (types not named
+#'   stay at 1). For example \code{c(Megakaryocyte = 2)} smooths only that
+#'   type's outline twice as much. The contours only outline where each type
+#'   lies; bubbles and their counts do not depend on them.
 #' @param title,subtitle Text for the viewer masthead.
 #' @param template Path to the viewer template. NULL uses the packaged copy.
 #' @param seed Random seed for the greedy grouping pass.
@@ -75,12 +90,14 @@ BubbleMAP3D <- function(
     radius        = 0.42,
     min_group     = 8,
     rare_relax    = 3,
-    min_class     = 150,
+    small_groups  = TRUE,
+    min_class     = 1,
     target_cells  = NULL,
     interactive_cells = 60000,
 
     # floor contours
     bw_frac       = 0.045,
+    bw_adjust     = 1,
     gridsize      = 180,
     levels_norm   = c(0.10, 0.25, 0.42, 0.60, 0.80),
 
@@ -103,12 +120,17 @@ BubbleMAP3D <- function(
     file          = NULL,
     launch        = TRUE,
     template      = NULL,
-    seed          = 42
+    seed          = 42,
+    mark_radius   = NULL
 ) {
+  object <- sce_to_seurat(object)     # a SingleCellExperiment is read as Seurat
   if (!requireNamespace("jsonlite", quietly = TRUE))
     stop("BubbleMAP3D() requires the jsonlite package")
   if (!requireNamespace("MASS", quietly = TRUE))
     stop("BubbleMAP3D() requires the MASS package")
+  if (!is.null(mark_radius) && (!is.numeric(mark_radius) ||
+      length(mark_radius) != 1 || !(mark_radius > 0)))
+    stop("mark_radius must be NULL or one positive number", call. = FALSE)
   if (is.null(gene) && is.null(metric))
     stop("Supply at least one of gene or metric", call. = FALSE)
   if (!is.null(gene))   stopifnot(is.character(gene))
@@ -122,7 +144,8 @@ BubbleMAP3D <- function(
     co  <- as.data.frame(
       object@reductions[[reduction]]@cell.embeddings[, 1:2, drop = FALSE])
     if (!label %in% colnames(object@meta.data))
-      stop("Label column '", label, "' not found in meta.data")
+      stop("Label column '", label, "' not found in meta.data. Pass label = one of: ",
+           paste(colnames(object@meta.data), collapse = ", "))
     lab <- as.character(object[[label]][, 1])
 
     if (is.null(assay)) assay <- SeuratObject::DefaultAssay(object)
@@ -134,7 +157,7 @@ BubbleMAP3D <- function(
 
     # An empty layer yields no rownames, which otherwise surfaces as "gene not
     # found" for every gene and sends you looking in the wrong place
-    if (!nrow(gd) || !ncol(gd)) {
+    if (length(gene) && (!nrow(gd) || !ncol(gd))) {
       have <- tryCatch(SeuratObject::Layers(object[[assay]]),
                        error = function(e) character(0))
       stop("Layer '", layer, "' of assay '", assay, "' is empty.",
@@ -248,7 +271,7 @@ BubbleMAP3D <- function(
 
   bubbles_of <- function(xy, ex) {
     n <- nrow(xy); thr <- group_thresh(n)
-    if (n < thr) return(NULL)
+    if (n == 0L || (n < thr && !small_groups)) return(NULL)
 
     gx <- as.integer(floor(xy[, 1] / radius)); gx <- gx - min(gx)
     gy <- as.integer(floor(xy[, 2] / radius)); gy <- gy - min(gy)
@@ -275,22 +298,30 @@ BubbleMAP3D <- function(
       cand[d2 <= r2]
     }
 
-    used <- logical(n); cap <- n %/% thr + 1L
+    # Pass 2 (small_groups) pools the cells pass 1 left over, within this
+    # class and with no minimum, as in BubbleMAP(). It takes them in plain
+    # order, drawing no random numbers, so pass 1 is unchanged.
+    used <- logical(n); cap <- if (small_groups) n else n %/% thr + 1L
     b_x <- numeric(cap); b_y <- numeric(cap); b_n <- integer(cap)
+    b_s <- logical(cap)
     b_e <- matrix(0, nrow = cap, ncol = ncol(ex))
     m <- 0L
-    for (i in sample.int(n)) {
-      if (used[i]) next
-      g <- unique(c(i, nb_of(i))); g <- g[!used[g]]
-      if (length(g) < thr) next
-      m <- m + 1L
-      b_x[m] <- mean(xy[g, 1]); b_y[m] <- mean(xy[g, 2]); b_n[m] <- length(g)
-      b_e[m, ] <- colMeans(ex[g, , drop = FALSE])
-      used[g] <- TRUE
+    for (pass in if (small_groups) 1:2 else 1L) {
+      for (i in if (pass == 1L) sample.int(n) else which(!used)) {
+        if (used[i]) next
+        g <- unique(c(i, nb_of(i))); g <- g[!used[g]]
+        if (pass == 1L && length(g) < thr) next
+        m <- m + 1L
+        b_x[m] <- mean(xy[g, 1]); b_y[m] <- mean(xy[g, 2]); b_n[m] <- length(g)
+        b_s[m] <- pass == 2L
+        b_e[m, ] <- colMeans(ex[g, , drop = FALSE])
+        used[g] <- TRUE
+      }
     }
     if (m == 0L) return(NULL)
     list(x = b_x[seq_len(m)], y = b_y[seq_len(m)],
-         n = b_n[seq_len(m)], e = b_e[seq_len(m), , drop = FALSE])
+         n = b_n[seq_len(m)], e = b_e[seq_len(m), , drop = FALSE],
+         s = b_s[seq_len(m)])
   }
 
   bub <- list(); k <- 1L
@@ -305,7 +336,7 @@ BubbleMAP3D <- function(
     for (i in seq_len(nrow(co)))
       bub[[i]] <- list(cl = klass[i],
                        x = round(co$Dim1[i], 3), y = round(co$Dim2[i], 3),
-                       n = 1L, e = round(as.numeric(expr[i, ]), 4))
+                       n = 1L, e = I(round(as.numeric(expr[i, ]), 4)))
     message("Point mode: ", nrow(co), " marks (no pooling)")
   } else {
     for (cl in lv) {
@@ -320,11 +351,13 @@ BubbleMAP3D <- function(
         bub[[k]] <- list(cl = cl,
                          x = round(b$x[j], 3), y = round(b$y[j], 3),
                          n = b$n[j],
-                         e = round(as.numeric(b$e[j, ]), 4))
+                         e = I(round(as.numeric(b$e[j, ]), 4)))
+        if (b$s[j]) bub[[k]]$s <- TRUE   # small: the viewer scales from the rest
         k <- k + 1L
       }
-      message("  ", cl, ": ", sum(sel), " cells -> ", length(b$n),
-              " bubbles (", round(100 * sum(b$n) / sum(sel), 1), "% represented)")
+      message("  ", cl, ": ", sum(sel), " cells -> ", sum(!b$s),
+              " bubbles", if (any(b$s)) paste0(" + ", sum(b$s), " small"),
+              " (", round(100 * sum(b$n) / sum(sel), 1), "% represented)")
     }
     message("TOTAL ", nrow(co), " cells -> ", length(bub), " bubbles (",
             round(nrow(co) / max(1, length(bub))), "x reduction)")
@@ -373,13 +406,20 @@ BubbleMAP3D <- function(
   xr <- range(co$Dim1) + c(-pad, pad)
   yr <- range(co$Dim2) + c(-pad, pad)
   bw <- c(diff(xr), diff(yr)) * bw_frac
+  # one smoothing multiplier for every type, or a named one per type
+  if (!is.numeric(bw_adjust) || anyNA(bw_adjust) || any(bw_adjust <= 0))
+    stop("bw_adjust must be positive", call. = FALSE)
+  adj_of <- function(cl) {
+    if (is.null(names(bw_adjust))) return(bw_adjust[[1]])
+    if (cl %in% names(bw_adjust)) bw_adjust[[cl]] else 1
+  }
 
   contours <- list(); peaks <- list()
   for (cl in lv) {
     sel <- which(klass == cl)
     if (length(sel) < 200) next
     if (length(sel) > 25000) sel <- sample(sel, 25000)
-    kd <- MASS::kde2d(co$Dim1[sel], co$Dim2[sel], h = bw,
+    kd <- MASS::kde2d(co$Dim1[sel], co$Dim2[sel], h = bw * adj_of(cl),
                       n = gridsize, lims = c(xr, yr))
     kd$z <- kd$z / max(kd$z)
     ij <- which(kd$z == max(kd$z), arr.ind = TRUE)[1, ]
@@ -421,12 +461,19 @@ BubbleMAP3D <- function(
     n_cells   = nrow(co),
     radius    = radius,
     min_group = min_group,
+    small_groups = small_groups,
     cells     = cells,
     xr        = round(xr, 2),
     yr        = round(yr, 2),
     axes      = if (is.null(axes)) ax else axes,
     levels    = levels_norm,
     class_n   = as.list(table(klass)[lv]),
+    # per gene, each type's % of cells with detectable expression (> 0),
+    # shown in the viewer's legend; metrics have no such share
+    pct       = stats::setNames(lapply(markers[kinds == "gene"], function(g)
+                  as.list(round(100 * tapply(expr[, g] > 0, klass, mean,
+                                             na.rm = TRUE)[lv], 1))),
+                  markers[kinds == "gene"]),
     peaks     = peaks,
     contours  = contours,
     bubbles   = bub,
@@ -444,6 +491,7 @@ BubbleMAP3D <- function(
     highlight_lifted = highlight_lifted,
     flat          = flat,
     point_mode    = point_mode,
+    mark_radius   = mark_radius,
     start_gene    = if (is.null(start_gene)) markers[1] else start_gene
   )
 

@@ -6,7 +6,7 @@
 #'
 #' Whether to pool the data into bubbles depends on the assay. Visium spots and
 #' segmented cells from imaging platforms are already the unit of measurement,
-#' so aggregating them discards the resolution the experiment was run for
+#' so aggregating them discards the resolution the experiment was run for.
 #' \code{mode = "point"} draws one mark per spot. For dense single-cell spatial
 #' with hundreds of thousands of cells, pooling is what makes the view legible.
 #' Both are available at once in the viewer via the "Original points" button,
@@ -18,14 +18,18 @@
 #' so micron and pixel coordinates behave the same. \code{radius} is given in
 #' the ORIGINAL units and converted for you; the scale factor is reported.
 #'
-#' @param object A Seurat object, or a data.frame carrying the coordinate
-#'   columns, the label column and one column per gene.
+#' @param object A Seurat object, a SingleCellExperiment (read as described in
+#'   \code{?MANDALA}; a SpatialExperiment brings its spatial coordinates), or a
+#'   data.frame carrying the coordinate columns, the label column and one
+#'   column per gene.
 #' @param gene Character vector of genes, selectable in the viewer.
 #' @param metric Numeric \code{meta.data} columns to offer as height markers
 #'   alongside the genes such as an ssGSEA score, a deconvolution proportion, a
 #'   distance to a landmark. Often the more interesting axis for spatial data.
 #' @param image Name of the image / FOV to take coordinates from. Defaults to
-#'   the first one present. Ignored when \code{coords} is given.
+#'   the first one present. Ignored when \code{coords} is given. A Visium
+#'   image of class VisiumV2 (made by Seurat 5.1 or later) needs Seurat 5.1 or
+#'   later.
 #' @param coords Length-2 character vector naming coordinate columns in
 #'   \code{meta.data} (or in the data.frame). Use this when the coordinates
 #'   are not stored as a Seurat image.
@@ -33,6 +37,10 @@
 #' @param flip_y Image coordinate systems usually run top-down while plots run
 #'   bottom-up. TRUE (the default) flips y so the tissue is not upside down.
 #' @param radius Grouping radius in the ORIGINAL coordinate units.
+#' @param spot_size Point mode only: the radius each spot is drawn with, as a
+#'   fraction of the spacing between neighbouring spots. The default, 0.275,
+#'   is the size of a Visium spot (55 micron spots on a 100 micron grid), so
+#'   spots do not overlap. The viewer's Mark size slider scales from it.
 #' @param axes Axis captions. Defaults to the coordinate column names.
 #' @param ... Passed to \code{BubbleMAP3D()}: label, assay, layer, min_group,
 #'   min_class, palette, elevation, shell, highlight_all, flat, template, file,
@@ -42,7 +50,7 @@
 #' @param assay,layer Where to read expression from. Use a normalized layer.
 #' @param title Title shown in the viewer masthead.
 #' @param interactive_cells Number of cells shipped to the viewer for live
-#'   regrouping and point mode. Defaults to every spot in point mode. NULL
+#'   regrouping and point mode. Defaults to every spot in point mode. 0
 #'   omits the cell table, which hides the two grouping sliders.
 #'
 #' @return Path to the written HTML file, invisibly.
@@ -62,12 +70,19 @@ SpatialMAP3D <- function(
     axes    = NULL,
     title   = NULL,
     interactive_cells = NULL,
+    spot_size = 0.275,
     ...
 ) {
   mode <- match.arg(mode)
+  if (!is.numeric(spot_size) || length(spot_size) != 1 || !(spot_size > 0))
+    stop("spot_size must be one positive number", call. = FALSE)
+  object <- sce_to_seurat(object)     # a SingleCellExperiment is read as Seurat
 
   # ---- 1. coordinates ------------------------------------------------------
   if (inherits(object, "Seurat")) {
+    # a SpatialExperiment's coordinates, kept by sce_to_seurat()
+    if (is.null(coords) && !length(object@images))
+      coords <- object@misc$spatial_coords
     if (!is.null(coords)) {
       stopifnot(length(coords) == 2, all(coords %in% colnames(object@meta.data)))
       xy <- object@meta.data[, coords, drop = FALSE]
@@ -81,6 +96,13 @@ SpatialMAP3D <- function(
       if (!image %in% imgs)
         stop("Image '", image, "' not found. Available: ",
              paste(imgs, collapse = ", "))
+      if (inherits(object@images[[image]], "VisiumV2") &&
+          utils::packageVersion("Seurat") < "5.1.0")
+        stop("Image '", image, "' is a Visium image of class VisiumV2, which ",
+             "needs Seurat 5.1 or later; this session has Seurat ",
+             as.character(utils::packageVersion("Seurat")), ". Update Seurat, ",
+             "or pass coords = c(\"<x column>\", \"<y column>\") to read ",
+             "coordinates from meta.data.")
       tc <- Seurat::GetTissueCoordinates(object, image = image)
 
       # v4 Visium returns imagerow/imagecol; v5 FOV objects return x/y plus a
@@ -92,6 +114,9 @@ SpatialMAP3D <- function(
         if (length(cc) != 2) cc <- colnames(tc)[1:2]
         if ("cell" %in% colnames(tc)) rownames(tc) <- tc$cell
         xy <- tc[, cc, drop = FALSE]; nm <- cc
+        if (inherits(object@images[[image]], "VisiumV2") && !identical(
+            attr(object@images[[image]], "coords_x_orientation"), "horizontal"))
+          xy <- xy[, 2:1]  # x is the image row before Seurat 5.4
       }
       keep <- intersect(colnames(object), rownames(xy))
       if (!length(keep))
@@ -110,7 +135,7 @@ SpatialMAP3D <- function(
       SeuratObject::GetAssayData(object, assay = assay, layer = layer)
     else
       SeuratObject::GetAssayData(object, assay = assay, slot = layer)
-    if (!nrow(gd) || !ncol(gd))
+    if (length(gene) && (!nrow(gd) || !ncol(gd)))
       stop("Layer '", layer, "' of assay '", assay, "' is empty.")
     miss <- setdiff(gene, rownames(gd))
     if (length(miss))
@@ -129,6 +154,9 @@ SpatialMAP3D <- function(
         stop("Not found in meta.data: ", paste(mmiss, collapse = ", "))
       ex <- cbind(ex, as.matrix(object@meta.data[, metric, drop = FALSE]))
     }
+    if (!label %in% colnames(object@meta.data))
+      stop("Label column '", label, "' not found in meta.data. Pass label = one of: ",
+           paste(colnames(object@meta.data), collapse = ", "))
     lab <- as.character(object[[label]][, 1])
 
   } else {
@@ -165,16 +193,21 @@ SpatialMAP3D <- function(
   df[[label]] <- lab
   for (g in c(gene, metric)) df[[g]] <- ex[, g]
 
-  # radius is quoted in the caller's units; convert
-  if (is.null(radius)) {
-    # 0.42 is a UMAP number and means nothing on a spot grid, where points sit
-    # at a fixed pitch. Derive the default from the actual spacing instead:
-    # anything below it groups each spot with itself and no bubble forms.
+  # spacing between neighbouring spots: sets the default radius and, in point
+  # mode, the size each spot is drawn with
+  if (is.null(radius) || mode == "point") {
     ns  <- min(1500L, nrow(df))
     si  <- sample(seq_len(nrow(df)), ns)
     dm  <- as.matrix(stats::dist(df[si, c("Dim1", "Dim2")]))
     diag(dm) <- Inf
     pitch <- stats::median(apply(dm, 1, min))
+  }
+
+  # radius is quoted in the caller's units; convert
+  if (is.null(radius)) {
+    # 0.42 is a UMAP number and means nothing on a spot grid, where points sit
+    # at a fixed pitch. Derive the default from the actual spacing instead:
+    # anything below it groups each spot with itself and no bubble forms.
     rad <- 1.6 * pitch
     message("Point spacing ~", signif(pitch/sc, 4), " (original units); ",
             "radius defaulting to ", signif(rad/sc, 4))
@@ -187,6 +220,9 @@ SpatialMAP3D <- function(
   if (is.null(interactive_cells))
     interactive_cells <- if (mode == "point") nrow(df) else
       min(60000L, nrow(df))
+  if (mode == "point")
+    message("Spots drawn with radius ", signif(spot_size * pitch / sc, 3),
+            " (original units; ", spot_size, " of the spacing)")
   if (mode == "point" && interactive_cells < nrow(df))
     warning("mode = 'point' with interactive_cells < the number of spots: ",
             "only the subsample will be drawn as points.", call. = FALSE)
@@ -197,6 +233,7 @@ SpatialMAP3D <- function(
     axes = if (is.null(axes)) nm else axes,
     title = if (is.null(title)) "SpatialMAP3D" else title,
     point_mode = (mode == "point"),
+    mark_radius = if (mode == "point") spot_size * pitch,
     interactive_cells = interactive_cells,
     ...
   )

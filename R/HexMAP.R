@@ -2,9 +2,9 @@
 #'
 #' @description
 #' `HexMAP` creates hexagonal bin plots for single-cell RNA-seq data visualization.
-#' Compatible with Seurat v3, v4, and v5. Automatically detects version and uses appropriate data access methods.
+#' Requires Seurat 5.0.1 or later.
 #'
-#' @param seurat_obj A Seurat object containing single-cell data with dimensionality reduction computed.
+#' @param seurat_obj A Seurat object or a SingleCellExperiment (read as described in \code{?MANDALA}) containing single-cell data with dimensionality reduction computed.
 #' @param reduction Character string specifying the dimensionality reduction to use for plotting.
 #'   Default is "umap". Common options include "umap", "tsne", "pca".
 #' @param label_col Character string specifying the metadata column containing cell type labels
@@ -20,9 +20,11 @@
 #' @param gene_name Character string specifying the gene name for expression visualization.
 #'   Required when `plot_type = "gene"`. Must match a gene name in the specified assay.
 #' @param assay Character string specifying the assay to use for gene expression data.
-#'   Default is "SCT". Common options include "RNA", "SCT".
-#' @param layer Character string specifying the data layer/slot to use from the assay.
-#'   Default is "scale.data". Options include "counts", "data", "scale.data".
+#'   Default is "SCT". An object without an "SCT" assay is read from its default assay
+#'   instead (for a SingleCellExperiment, its main experiment), with a message.
+#'   Common options include "RNA", "SCT".
+#' @param layer Character string specifying the data layer to use from the assay.
+#'   Default is "data". Options include "counts", "data", "scale.data".
 #' @param min_cells Integer specifying the minimum number of cells required per hexagonal bin
 #'   for inclusion in the plot. Default is 3. Bins with fewer cells are filtered out.
 #' @param color_palette Character string specifying the color palette for cell type coloring.
@@ -54,6 +56,7 @@ HexMAP <- function(
     alpha = 0.3,
     viridis = "magma"
 ) {
+  seurat_obj <- sce_to_seurat(seurat_obj)   # a SingleCellExperiment is read as Seurat
   # ========== SEURAT VERSION COMPATIBILITY ==========
   seurat_version <- packageVersion("Seurat")
   is_v5 <- seurat_version >= "5.0.0"
@@ -100,6 +103,9 @@ HexMAP <- function(
   # ===============================================
   
   plot_type <- match.arg(plot_type)
+  if (!label_col %in% colnames(seurat_obj@meta.data))
+    stop("Label column '", label_col, "' not found in meta.data. Pass label_col = one of: ",
+         paste(colnames(seurat_obj@meta.data), collapse = ", "))
   if (plot_type == "gene" && is.null(gene_name)) {
     stop("gene_name must be provided when plot_type is 'gene'")
   }
@@ -127,6 +133,7 @@ HexMAP <- function(
     
     # Use custom colors if provided
     if (!is.null(custom_colors)) {
+      if (!is.null(names(custom_colors))) return(scale_fill_manual(values = custom_colors))
       raw_cols <- custom_colors
       names(raw_cols) <- paste0("color", seq_along(raw_cols))
     } else {
@@ -189,6 +196,11 @@ HexMAP <- function(
   hb_umap_df$hex_y <- coords$y
   
   if (plot_type == "gene") {
+    # "SCT" where the object has no such assay: its default assay instead
+    if (identical(assay, "SCT") && !"SCT" %in% names(seurat_obj@assays)) {
+      assay <- SeuratObject::DefaultAssay(seurat_obj)
+      message("HexMAP: no \"SCT\" assay, reading the default assay \"", assay, "\"")
+    }
     # Use compatible GetAssayData function
     tryCatch({
       gene_expr <- get_assay_data_func(seurat_obj, assay = assay, layer = layer)[gene_name,]

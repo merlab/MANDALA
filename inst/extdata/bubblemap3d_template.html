@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BubbleMAP relief — pan-cancer TME atlas</title>
+<title>BubbleMAP relief</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
@@ -155,7 +155,7 @@ canvas.dragging{cursor:grabbing}
 .tip .row span:last-child{color:#fff;font-variant-numeric:tabular-nums}
 .tip .hi{color:#8FD3B0}
 
-@media (max-width:880px){
+@media (max-width:600px){
   .leg{display:none}
   .masthead{max-width:220px}
   .masthead p{display:none}
@@ -196,11 +196,11 @@ canvas.dragging{cursor:grabbing}
   </div>
   <div class="elev">
     <label for="psz"><span>Mark size</span><span id="pszVal">1.0&times;</span></label>
-    <input class="slider" type="range" id="psz" min="20" max="260" value="100">
+    <input class="slider" type="range" id="psz" min="5" max="260" value="100">
   </div>
   <div class="elev">
-    <label for="fsz"><span>Text size</span><span id="fszVal">1.0&times;</span></label>
-    <input class="slider" type="range" id="fsz" min="60" max="230" value="100">
+    <label for="fsz"><span>Text size</span><span id="fszVal">8.0 pt</span></label>
+    <input class="slider" type="range" id="fsz" min="4" max="20" step="0.5" value="8">
     <div class="seg" id="fstyle">
       <button type="button" data-st="b" aria-pressed="false">Bold</button>
       <button type="button" data-st="i" aria-pressed="false">Italic</button>
@@ -245,9 +245,15 @@ const span = Math.max(DATA.xr[1]-DATA.xr[0], DATA.yr[1]-DATA.yr[0]);
 /* per-gene: max bubble expression (for a stable z normalisation) and the
    class that lifts, with a rank-sum AUC computed on bubble means */
 let geneStats = [];
+/* Small bubbles (s) pool the cells left over after grouping, sometimes one
+   cell each. The height range, the size cap, the shells, the ruler marks and
+   the label heights come from full bubbles only, so a single outlying cell
+   cannot flatten or shift the rest of the figure. */
+const fullOf = arr => arr.some(b=>!b.s) ? arr.filter(b=>!b.s) : arr;
 function computeStats(){ geneStats = G.map((g,gi)=>{
   const v = B.map(b=>b.e[gi]);
-  const max = Math.max(...v), min = Math.min(...v);
+  const vf = fullOf(B).map(b=>b.e[gi]);
+  const max = Math.max(...vf), min = Math.min(...vf);
   /* Genes start at zero, but a metric can be signed — ssGSEA scores, log
      ratios, centred distances. Height is normalised across the observed
      range so negative values sit below the floor plane rather than being
@@ -283,7 +289,7 @@ function rankAuc(a,b){
 
 /* size: area ∝ cells, capped at the 98th percentile like the 2D version */
 function sizeBubbles(){
-  const counts = B.map(b=>b.n).sort((a,b)=>a-b);
+  const counts = fullOf(B).map(b=>b.n).sort((a,b)=>a-b);
   const capN = counts[Math.floor(counts.length*0.98)] || 1;
   B.forEach(b=> b.r = Math.sqrt(Math.min(b.n,capN)/capN));
 }
@@ -323,10 +329,12 @@ function groupThresh(n, minGroup, rareRelax){
   return Math.max(3, Math.min(minGroup, Math.ceil(n/rareRelax)));
 }
 
+const SMALL = DATA.small_groups !== false;
+
 function bubblesOf(idx, radius, minGroup){
   const n = idx.length;
   const thr = groupThresh(n, minGroup, 3);
-  if (n < thr) return [];
+  if (n === 0 || (n < thr && !SMALL)) return [];
 
   const gx = new Int32Array(n), gy = new Int32Array(n);
   let mnx = Infinity, mny = Infinity, mxy = -Infinity;
@@ -350,9 +358,13 @@ function bubblesOf(idx, radius, minGroup){
   for (let i=0;i<n;i++) ord[i] = i;
   for (let i=n-1;i>0;i--){ const j = (rnd()*(i+1))|0; const t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
 
+  /* pass 2 pools the cells pass 1 left over, within this type and with no
+     minimum, as BubbleMAP3D() does in R. It takes them in plain order and
+     draws no random numbers, so pass 1 is unchanged. */
   const used = new Uint8Array(n), r2 = radius*radius, out = [];
+  for (let pass = 1; pass <= (SMALL ? 2 : 1); pass++)
   for (let s=0; s<n; s++){
-    const i = ord[s];
+    const i = pass === 1 ? ord[s] : s;
     if (used[i]) continue;
     const g = [i];
     const kx = gx[i], ky = gy[i], xi = CX[idx[i]], yi = CY[idx[i]];
@@ -365,7 +377,7 @@ function bubblesOf(idx, radius, minGroup){
         if (ddx*ddx + ddy*ddy <= r2) g.push(j);
       }
     }
-    if (g.length < thr) continue;
+    if (pass === 1 && g.length < thr) continue;
     let sx = 0, sy = 0;
     const e = new Array(G.length).fill(0);
     for (const j of g){
@@ -375,7 +387,9 @@ function bubblesOf(idx, radius, minGroup){
       used[j] = 1;
     }
     const m = g.length;
-    out.push({x:sx/m, y:sy/m, n:m, e:e.map(v=>v/m)});
+    const b = {x:sx/m, y:sy/m, n:m, e:e.map(v=>v/m)};
+    if (pass === 2) b.s = true;
+    out.push(b);
   }
   return out;
 }
@@ -399,6 +413,7 @@ function usePoints(){
   computeStats(); sizeBubbles();
   for (const k in shellCache) delete shellCache[k];
   markLifted(); draw();
+  document.getElementById("tBub").textContent = fmt(B.length) + " bubbles";
 }
 
 function regroup(radius, minGroup){
@@ -416,6 +431,7 @@ function regroup(radius, minGroup){
   sizeBubbles();
   for (const k in shellCache) delete shellCache[k];
   draw();
+  document.getElementById("tBub").textContent = fmt(B.length) + " bubbles";
 }
 
 
@@ -432,11 +448,15 @@ function exportScale(){
 }
 function updatePtNote(){
   const { inches } = exportScale();
-  /* labels are sized in CSS pixels, so their physical size depends on how
-     wide the window is relative to the figure — worth stating plainly */
-  const pt = 11.5 * fontScale * (inches / W) * 72;
-  document.getElementById("ptNote").textContent =
-    inches.toFixed(1) + " in \u00b7 labels \u2248 " + pt.toFixed(1) + " pt";
+  /* Text size is given in points on the exported figure. Labels are drawn at
+     11.5 CSS px times fontScale and the export maps the window's width onto
+     the figure width, so fontScale follows from the points, the figure width
+     and the window width. The screen then shows text in the proportion the
+     export will have. */
+  const pt = +document.getElementById("fsz").value;
+  fontScale = W > 0 ? pt * W / (11.5 * 72 * inches) : 1;
+  document.getElementById("fszVal").textContent = pt.toFixed(1) + " pt";
+  document.getElementById("ptNote").textContent = inches.toFixed(1) + " in";
 }
 
 function drawExportLegend(){
@@ -753,6 +773,7 @@ function resize(){
   stage.width = W*DPR; stage.height = H*DPR;
   stage.style.width = W+"px"; stage.style.height = H+"px";
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  updatePtNote();                     // keeps the text at its size in points
   draw();
 }
 window.addEventListener("resize", ()=>{ resize(); updatePtNote(); });
@@ -776,6 +797,9 @@ let PSCALE = 1, FOC = 0;
    so every length here is expressed as a fraction of the actual span. */
 const BR = span * 0.0167;          // max bubble radius
 let   sizeMul = 1;                 // user multiplier on top of it
+/* SpatialMAP3D's point mode passes each spot's radius in data units, so the
+   spots open at their own size and do not overlap */
+if (DATA.mark_radius > 0) sizeMul = DATA.mark_radius / BR;
 function setupCam(){
   PSCALE = Math.min(W*0.72,H*0.94) / (span*1.02) * zoom;
   FOC = span * 2.6;
@@ -783,8 +807,10 @@ function setupCam(){
 const zNorm = (v, g) => (v - geneStats[g].lo) / (geneStats[g].hi - geneStats[g].lo);
 function zOf(b){
   if (flat) return 0;
-  const a = zNorm(b.e[giPrev], giPrev);
-  const t = zNorm(b.e[gi], gi);
+  let a = zNorm(b.e[giPrev], giPrev);
+  let t = zNorm(b.e[gi], gi);
+  /* a small bubble can fall outside the full bubbles' range; hold it to it */
+  if (b.s){ a = Math.min(1, Math.max(0, a)); t = Math.min(1, Math.max(0, t)); }
   return (a + (t-a)*morph) * span * 0.46 * elevMul;
 }
 function proj(x, y, z){
@@ -917,7 +943,7 @@ function hypso(t){
 }
 
 function buildShell(cl, g){
-  const pts = B.filter(b=>b.cl===cl && zNorm(b.e[g], g) >= SH_MINZ)
+  const pts = fullOf(B).filter(b=>b.cl===cl && zNorm(b.e[g], g) >= SH_MINZ)
                .map(b=>({x:b.x, y:b.y, z:zNorm(b.e[g], g), w:Math.sqrt(b.n)}));
   if (pts.length < SH_MINPTS) return null;
 
@@ -1136,12 +1162,66 @@ function drawFloorFrame(){
   for (let i=1;i<4;i++) ctx.lineTo(c[i].x,c[i].y);
   ctx.closePath(); ctx.stroke();
 
-  /* UMAP axis ticks, on the two near edges */
+  /* UMAP axis names, by the midpoints of the two edges. Their offsets grow
+     with the text, so they keep clear of the edges; where a name would meet
+     the height ruler or its values it slides along its edge, away from the
+     ruler's corner; and it stays inside the canvas */
+  const R = flat ? null : rulerLayout();
   ctx.fillStyle = "#9AA5AD"; ctx.font = f(10, 400);
-  const m1 = proj((x0+x1)/2, y0, 0), m2 = proj(x0, (y0+y1)/2, 0);
+  const fs = fontScale;
+  const hits = b => R && b.x1 > R.colX0 && b.x0 < R.colX1 &&
+                         b.y1 > R.top.y - 6*fs && b.y0 < R.base.y + 6*fs;
+  const name = (t, onEdge, pt, boxAt) => {
+    const w = ctx.measureText(t).width;
+    let b;
+    for (const s of onEdge ? [0.5, 0.65, 0.8] : [0.5]){
+      b = boxAt(pt(s), w);
+      if (!hits(b)) break;
+    }
+    const dx = Math.max(0, 4 - b.x0) - Math.max(0, b.x1 - (W - 4));
+    ctx.fillText(t, b.tx + dx, b.ty - Math.max(0, b.y1 - (H - 2)));
+  };
+  /* s runs from the ruler's end of the edge; 0.5 is the midpoint either way */
+  const on1 = !!R && R.c[1] === y0, on2 = !!R && R.c[0] === x0;
+  const xa = on1 ? R.c[0] : x0, xb = on1 ? x0 + x1 - R.c[0] : x1;
+  const ya = on2 ? R.c[1] : y0, yb = on2 ? y0 + y1 - R.c[1] : y1;
   ctx.textAlign = "center";
-  ctx.fillText(DATA.axes[0], m1.x, m1.y+16);
-  ctx.fillText(DATA.axes[1], m2.x-20, m2.y);
+  name(DATA.axes[0], on1, s => proj(xa + (xb-xa)*s, y0, 0), (p, w) => {
+    const by = p.y + 6 + 10*fs;
+    return {x0: p.x - w/2, x1: p.x + w/2, y0: by - 8*fs, y1: by + 3*fs, tx: p.x, ty: by};
+  });
+  ctx.textAlign = "right";
+  name(DATA.axes[1], on2, s => proj(x0, ya + (yb-ya)*s, 0), (p, w) => {
+    const rx = p.x - 8 - 2*fs;
+    return {x0: rx - w, x1: rx, y0: p.y - 8*fs, y1: p.y + 3*fs, tx: rx, ty: p.y};
+  });
+}
+
+/* Where the height ruler stands and how its values are set out; the floor's
+   axis names read it to keep clear of them. Sets the values' font. */
+function rulerLayout(){
+  const [x0,x1] = DATA.xr, [y0,y1] = DATA.yr;
+  const zmax = span*0.46*elevMul;
+  const glo = geneStats[gi].lo, ghi = geneStats[gi].hi;
+  const dec = (ghi-glo) < 1 ? 3 : (ghi-glo) < 10 ? 2 : 1;
+  /* stand the ruler on whichever floor corner currently sits furthest left,
+     so it never falls across the map as the camera turns */
+  const corners = [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+  let c = corners[0], bx = Infinity;
+  for (const q of corners){ const p = proj(q[0],q[1],0); if (p.x < bx){ bx = p.x; c = q; } }
+  const base = proj(c[0],c[1],0), top = proj(c[0],c[1],zmax);
+  ctx.font = f(10, 400);
+  /* the values sit left of the ruler, centred on their ticks; where large text
+     would run them past the canvas's left edge they go to its right, beyond
+     the types' median marks */
+  const vals = [0,1,2,3,4].map(i => (glo + (ghi-glo)*i/4).toFixed(dec));
+  const vw = Math.max(...vals.map(v => ctx.measureText(v).width));
+  const rx = Math.min(base.x, top.x), rX = Math.max(base.x, top.x);
+  const onRight = rx - 8 - vw < 4;
+  /* what the ruler takes up across: its values, its line and the marks */
+  const colX0 = onRight ? rx - 4 : rx - 12 - vw;
+  const colX1 = onRight ? rX + 20 + vw : rX + 14;
+  return {c, base, top, zmax, vals, vw, rx, rX, onRight, colX0, colX1};
 }
 
 function drawContours(){
@@ -1166,40 +1246,33 @@ function drawContours(){
 }
 
 function drawZAxis(){
-  const [x0,x1] = DATA.xr, [y0,y1] = DATA.yr;
-  const zmax = span*0.46*elevMul;
-  const glo = geneStats[gi].lo, ghi = geneStats[gi].hi;
-  const dec = (ghi-glo) < 1 ? 3 : (ghi-glo) < 10 ? 2 : 1;
-  /* stand the ruler on whichever floor corner currently sits furthest left,
-     so it never falls across the map as the camera turns */
-  const corners = [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-  let c = corners[0], bx = Infinity;
-  for (const q of corners){ const p = proj(q[0],q[1],0); if (p.x < bx){ bx = p.x; c = q; } }
-  const base = proj(c[0],c[1],0), top = proj(c[0],c[1],zmax);
+  const {c, base, top, zmax, vals, vw, rX, onRight, colX1} = rulerLayout();
   ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(251,251,252,.9)"; ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.moveTo(base.x,base.y); ctx.lineTo(top.x,top.y); ctx.stroke();
   ctx.strokeStyle = "#B9C2CA"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(base.x,base.y); ctx.lineTo(top.x,top.y); ctx.stroke();
   ctx.font = f(10, 400);
-  ctx.textAlign = "right";
   ctx.lineJoin = "round";
+  ctx.textAlign = onRight ? "left" : "right";
+  ctx.textBaseline = "middle";
   for (let i=0;i<=4;i++){
     const p = proj(c[0], c[1], zmax*i/4);
-    const tick = glo + (ghi-glo)*i/4;
     ctx.strokeStyle = "#C2CAD2"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-5,p.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(onRight ? p.x+5 : p.x-5, p.y); ctx.stroke();
+    const tx = onRight ? p.x + 16 : p.x - 8;
     ctx.strokeStyle = "rgba(251,251,252,.95)"; ctx.lineWidth = 3;
-    ctx.strokeText(tick.toFixed(dec), p.x-8, p.y+3.5);
+    ctx.strokeText(vals[i], tx, p.y);
     ctx.fillStyle = "#8B959D";
-    ctx.fillText(tick.toFixed(dec), p.x-8, p.y+3.5);
+    ctx.fillText(vals[i], tx, p.y);
   }
+  ctx.textBaseline = "alphabetic";
   /* where each visible type's median bubble sits, as a mark on the ruler:
      a direct ranking of the types by elevation, without adding a map layer */
   const med = [];
   for (const cl of CLASSES){
     if (hidden.has(cl)) continue;
-    const v = B.filter(x=>x.cl===cl)
+    const v = fullOf(B.filter(x=>x.cl===cl))
                .map(x=> zNorm(x.e[giPrev] + (x.e[gi]-x.e[giPrev])*morph, gi));
     if (v.length < 3) continue;
     v.sort((p,q)=>p-q);
@@ -1213,21 +1286,37 @@ function drawZAxis(){
     ctx.beginPath(); ctx.moveTo(p.x+1, p.y); ctx.lineTo(p.x+11, p.y); ctx.stroke();
   }
 
-  ctx.textAlign = "center";
-  ctx.font = f(11, 600);
-  ctx.lineJoin = "round"; ctx.lineWidth = halo(11);
-  ctx.strokeStyle = "rgba(251,251,252,.95)";
-  /* a tall ruler can reach the masthead, so hold the caption clear of it */
-  const ly = Math.max(top.y - 10, 196);
-  ctx.strokeText(G[gi], top.x, ly);
-  ctx.fillStyle = "#3A4650";
-  ctx.fillText(G[gi], top.x, ly);
-  ctx.font = f(10, 400);
-  ctx.fillStyle = "#9AA5AD";
   const sub = (DATA.kinds && DATA.kinds[gi] === "metric") ? "mean value"
                                                           : "mean expression";
-  ctx.strokeText(sub, top.x, ly+13);
-  ctx.fillText(sub, top.x, ly+13);
+  ctx.font = f(10, 400);
+  const cw = Math.max(ctx.measureText(sub).width,
+                      (ctx.font = f(11, 600), ctx.measureText(G[gi]).width));
+  /* the caption sits above the ruler's top value, its two lines spaced by the
+     text size, and inside the canvas. Where the masthead leaves it no room
+     there, it sits beside the top value instead, right of the ruler and of
+     what is drawn on that side */
+  const fs = fontScale;
+  const mh = document.querySelector(".masthead").getBoundingClientRect();
+  const underMast = (a, b, y) => y - 9*fs < mh.bottom + 6 &&
+                                 b > mh.left - 6 && a < mh.right + 6;
+  let lx = Math.min(Math.max(top.x, 4 + cw/2), W - 4 - cw/2);
+  let ly = top.y - 22*fs;
+  ctx.textAlign = "center";
+  if (underMast(lx - cw/2, lx + cw/2, ly)){
+    ctx.textAlign = "left";
+    lx = (onRight ? colX1 : rX + 14) + 2*fs;
+    ly = top.y + 3.5*fs;
+    if (underMast(lx, lx + cw, ly)) ly = mh.bottom + 6 + 9*fs;
+  }
+  ctx.lineJoin = "round"; ctx.lineWidth = halo(11);
+  ctx.strokeStyle = "rgba(251,251,252,.95)";
+  ctx.strokeText(G[gi], lx, ly);
+  ctx.fillStyle = "#3A4650";
+  ctx.fillText(G[gi], lx, ly);
+  ctx.font = f(10, 400);
+  ctx.fillStyle = "#9AA5AD";
+  ctx.strokeText(sub, lx, ly + 13*fs);
+  ctx.fillText(sub, lx, ly + 13*fs);
 }
 
 function drawLabels(list, lift){
@@ -1236,7 +1325,8 @@ function drawLabels(list, lift){
   const items = [];
   for (const cl of CLASSES){
     if (hidden.has(cl) || !DATA.peaks[cl]) continue;
-    const zs = list.filter(o=>o.b.cl===cl).map(o=>o.z);
+    const own = list.filter(o=>o.b.cl===cl);
+    const zs = (own.some(o=>!o.b.s) ? own.filter(o=>!o.b.s) : own).map(o=>o.z);
     if (!zs.length) continue;
     zs.sort((a,b)=>a-b);
     const zq = zs[Math.floor(zs.length*0.80)];
@@ -1244,6 +1334,12 @@ function drawLabels(list, lift){
     items.push({cl, x:p.x, y:p.y - 14, ax:p.x, ay:p.y - 14,
                 lift: cl===lift, depth:p.depth});
   }
+  /* the height ruler and its values stand at the scene's left; a label that
+     would cover them is pushed right, clear of them */
+  const R = flat ? null : rulerLayout();
+  const onRuler = o => R && o.x - o.w/2 < R.colX1 && o.x + o.w/2 > R.colX0 &&
+                         o.y + 3*fontScale > R.top.y - 6*fontScale &&
+                         o.y - 10*fontScale < R.base.y + 6*fontScale;
   /* tethered declutter in screen space — same idea as the 2-D version */
   ctx.font = f(11.5, 500);
   items.forEach(o=>{ o.w = ctx.measureText(SHORT[o.cl]||o.cl).width + 8;
@@ -1260,9 +1356,11 @@ function drawLabels(list, lift){
         a.x -= px; a.y -= py; b.x += px; b.y += py; moved = true;
       }
     }
+    items.forEach(o=>{ if (onRuler(o)){ o.x += 1.7; moved = true; } });
     items.forEach(o=>{ o.x += (o.ax-o.x)*0.02; o.y += (o.ay-o.y)*0.02; });
     if (!moved) break;
   }
+  items.forEach(o=>{ if (onRuler(o)) o.x = R.colX1 + o.w/2; });
   items.sort((a,b)=>b.depth-a.depth);
   for (const o of items){
     const txt = SHORT[o.cl] || o.cl;
@@ -1339,6 +1437,12 @@ CLASSES.forEach(cl=>{
   const sw = li.querySelector(".sw");
   sw.onclick = e => e.stopPropagation();
   sw.oninput = ()=>{ PAL[cl] = sw.value; draw(); };   // live while dragging
+  /* inside the MANDALA app the viewer sits in an iframe: once a colour is
+     picked, tell the app, so the colour list in its side panel follows */
+  sw.onchange = ()=>{
+    if (window.parent !== window)
+      window.parent.postMessage({type:"mandala-colour", cl, col:sw.value}, "*");
+  };
   sw.onkeydown = e => e.stopPropagation();
 
   const toggle = ()=>{
@@ -1365,10 +1469,24 @@ function markLifted(){
     li.dataset.lift = liftPick.has(li.dataset.cl) ? "1" : "0");
 }
 
+/* each type's count, and for a gene the % of its cells expressing it */
+function showPct(){
+  const pc = (DATA.pct || {})[G[gi]];
+  [...legEl.children].forEach(li=>{
+    const cl = li.dataset.cl, v = pc ? pc[cl] : null;
+    li.querySelector(".n").textContent = fmt(DATA.class_n[cl]) +
+      (v == null ? "" : " \u00b7 " + Math.round(v) + "%");
+  });
+  document.querySelector(".leg .hint").innerHTML = "Click to hide, a dot to recolour." +
+    "<br>C = contour, H = highlight." +
+    (pc ? "<br>Cells \u00b7 % expressing " + G[gi] + "." : "");
+}
+
 function setGene(i, skipAnim){
   giPrev = gi; gi = i; 
   [...genesEl.children].forEach((b,j)=> b.setAttribute("aria-pressed", j===i));
   markLifted();
+  showPct();
   syncCut();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (skipAnim || reduce){ morph = 1; draw(); return; }
@@ -1395,7 +1513,7 @@ if (CELLS){
   const radUnit = span / 36;               // slider 42 == 0.42 on a UMAP
   radEl.value = Math.round((DATA.radius || 0.42) / radUnit * 100);
   mgEl.value  = DATA.min_group || 8;
-  radVal.textContent = (radEl.value/100).toFixed(2);
+  radVal.textContent = (DATA.radius || 0.42).toFixed(2);
   mgVal.textContent  = mgEl.value;
 
   let timer = null;
@@ -1425,11 +1543,13 @@ function syncCut(){
 cutEl.oninput = ()=>{ syncCut(); draw(); };
 
 const pszEl = document.getElementById("psz");
-pszEl.oninput = ()=>{
-  sizeMul = pszEl.value/100;
-  document.getElementById("pszVal").textContent = sizeMul.toFixed(1)+"\u00d7";
-  draw();
-};
+function setMarkSize(v){               // keeps sizeMul, the slider and its label in step
+  sizeMul = v;
+  pszEl.value = Math.round(v*100);
+  document.getElementById("pszVal").textContent = v.toFixed(v < 1 ? 2 : 1)+"\u00d7";
+}
+setMarkSize(sizeMul);
+pszEl.oninput = ()=>{ setMarkSize(pszEl.value/100); draw(); };
 
 const ptsBtn = document.getElementById("pts");
 if (CELLS){
@@ -1438,6 +1558,7 @@ if (CELLS){
   ptsBtn.onclick = ()=>{
     pointMode = !pointMode;
     ptsBtn.setAttribute("aria-pressed", pointMode);
+    if (DATA.mark_radius > 0) setMarkSize(pointMode ? DATA.mark_radius / BR : 1);
     const box = document.getElementById("grpBox");
     if (box) box.style.opacity = pointMode ? ".4" : "";      // grouping is moot
     if (box) box.querySelectorAll("input").forEach(i=> i.disabled = pointMode);
@@ -1453,11 +1574,7 @@ if (CELLS){
 }
 
 const fszEl = document.getElementById("fsz");
-fszEl.oninput = ()=>{
-  fontScale = fszEl.value/100;
-  document.getElementById("fszVal").textContent = fontScale.toFixed(1)+"\u00d7";
-  updatePtNote(); draw();
-};
+fszEl.oninput = ()=>{ updatePtNote(); draw(); };
 document.querySelectorAll("#fstyle button").forEach(btn=>{
   btn.onclick = ()=>{
     const on = btn.getAttribute("aria-pressed") !== "true";
@@ -1468,12 +1585,12 @@ document.querySelectorAll("#fstyle button").forEach(btn=>{
 });
 
 const figwEl = document.getElementById("figw");
-figwEl.oninput = updatePtNote;
+figwEl.oninput = ()=>{ updatePtNote(); draw(); };
 document.getElementById("save").onclick = savePNG;
 document.getElementById("savepdf").onclick = savePDF;
 
 const flatBtn = document.getElementById("flat");
-let saved = null;
+let saved = {az, el, panX, panY};
 flatBtn.onclick = ()=>{
   flat = !flat;
   flatBtn.setAttribute("aria-pressed", flat);

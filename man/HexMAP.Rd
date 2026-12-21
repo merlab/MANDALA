@@ -21,7 +21,7 @@ HexMAP(
 )
 }
 \arguments{
-\item{seurat_obj}{A Seurat object containing single-cell data with dimensionality reduction computed.}
+\item{seurat_obj}{A Seurat object or a SingleCellExperiment (read as described in \code{?MANDALA}) containing single-cell data with dimensionality reduction computed.}
 
 \item{reduction}{Character string specifying the dimensionality reduction to use for plotting.
 Default is "umap". Common options include "umap", "tsne", "pca".}
@@ -43,10 +43,12 @@ Higher values create more (smaller) bins, lower values create fewer (larger) bin
 Required when \code{plot_type = "gene"}. Must match a gene name in the specified assay.}
 
 \item{assay}{Character string specifying the assay to use for gene expression data.
-Default is "SCT". Common options include "RNA", "SCT".}
+Default is "SCT". An object without an "SCT" assay is read from its default assay
+instead (for a SingleCellExperiment, its main experiment), with a message.
+Common options include "RNA", "SCT".}
 
-\item{layer}{Character string specifying the data layer/slot to use from the assay.
-Default is "scale.data". Options include "counts", "data", "scale.data".}
+\item{layer}{Character string specifying the data layer to use from the assay.
+Default is "data". Options include "counts", "data", "scale.data".}
 
 \item{min_cells}{Integer specifying the minimum number of cells required per hexagonal bin
 for inclusion in the plot. Default is 3. Bins with fewer cells are filtered out.}
@@ -69,5 +71,5 @@ A ggplot2 object containing the hexagonal bin plot with version information in t
 }
 \description{
 \code{HexMAP} creates hexagonal bin plots for single-cell RNA-seq data visualization.
-Compatible with Seurat v3, v4, and v5. Automatically detects version and uses appropriate data access methods.
+Requires Seurat 5.0.1 or later.
 }

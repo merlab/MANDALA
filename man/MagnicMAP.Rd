@@ -22,11 +22,18 @@ MagnicMAP(
   box_color = "black",
   box_linetype = "dashed",
   combine_plots = TRUE,
-  plot_ratio = c(2, 2)
+  plot_ratio = c(2, 2),
+  show_composition = TRUE,
+  show_entropy = TRUE,
+  entropy_bw = 0.025,
+  entropy_min_cells = 10,
+  entropy_palette = "YlOrBr",
+  relief = TRUE,
+  reuse = NULL
 )
 }
 \arguments{
-\item{seurat_obj}{A Seurat object containing single-cell data with dimensionality reduction computed.}
+\item{seurat_obj}{A Seurat object or a SingleCellExperiment (read as described in \code{?MANDALA}) containing single-cell data with dimensionality reduction computed.}
 
 \item{point_of_interest}{Numeric vector of length 2 specifying the x,y coordinates of the
 center point for magnification. These should be coordinates in the reduced dimensional space.}
@@ -74,15 +81,58 @@ Default is "dashed". Options include "solid", "dashed", "dotted", "dotdash", "lo
 \item{combine_plots}{Logical value indicating whether to combine the main and zoom plots
 into a single figure. Default is TRUE. If FALSE, returns a list with separate plots.}
 
-\item{plot_ratio}{Numeric vector of length 2 specifying the height ratio between main and zoom plots
-when combine_plots = TRUE. Default is c(2,2) for equal heights.}
+\item{plot_ratio}{Numeric vector of length 2 giving the relative heights of the two rows
+when combine_plots = TRUE: overview above magnified view, or the top and bottom rows of
+the 2 x 2 layout. Default is c(2,2) for equal heights.}
+
+\item{show_composition}{Logical. Add a panel counting the cells of each group inside the
+magnified region. Default is TRUE.}
+
+\item{show_entropy}{Logical. Add a panel showing the Shannon entropy of the groups across
+the whole embedding as a smooth landscape, drawn like a topographic map over the
+cells, with the magnified region outlined. Default is TRUE.}
+
+\item{entropy_bw}{Size of the neighbourhood whose mix is measured: the kernel bandwidth
+as a fraction of the embedding's shorter side. Larger values give broader, smoother
+hills. Default is 0.025.}
+
+\item{entropy_min_cells}{Where fewer cells than this fall within the kernel's reach,
+the landscape fades to flat instead of being estimated, so sparse gaps between
+clusters do not show false ridges. Full height is reached at twice this number.
+Default is 10.}
+
+\item{entropy_palette}{Any \code{grDevices::hcl.colors()} palette for the height bands.
+Default is "YlOrBr".}
+
+\item{relief}{Logical. Shade the landscape as if lit from the upper left, so hills read
+as hills. Default is TRUE.}
+
+\item{reuse}{Optional: a previous result of \code{MagnicMAP()} for the same object
+(or its "base").
+When only \code{point_of_interest} or \code{zoom_factor} differ, its overview and
+entropy landscape are reused rather than rebuilt, which on a large object takes
+most of the time. If anything else differs it is ignored. Default is NULL.}
 }
 \value{
-If combine_plots = TRUE (default), returns a combined patchwork plot object with version info.
-If combine_plots = FALSE, returns a list containing the separate plots and version information.
+If combine_plots = TRUE (default), a patchwork object. With the extra panels shown it is
+a 2 x 2 grid: overview and entropy landscape on top, magnified view and cell counts
+below. The cell counts and the magnified region's entropy are attached as the attributes
+"composition" and "region_entropy".
+If combine_plots = FALSE, a list with the separate plots, the composition table
+(group, n, pct), the region's Shannon entropy in bits, and version information.
+Either way, the parts that do not depend on the region are kept (as the element or
+attribute "base") for \code{reuse}.
 }
 \description{
-\code{MagnicMAP} creates side-by-side plots showing both an overview and a magnified view of
+\code{MagnicMAP} shows an overview and a magnified view of
 a specific region of interest in single-cell dimensionality reduction plots.
-Compatible with Seurat v3, v4, and v5. Automatically detects version and uses appropriate data access methods.
+Requires Seurat 5.0.1 or later.
+
+Two further panels add context. Second, an entropy landscape of the whole
+embedding: local group proportions are smoothed with one kernel and their
+Shannon entropy is drawn like terrain over the cells, so mixed neighbourhoods
+rise as hills and pure ones stay flat. The magnified region is outlined on it.
+Fourth, the number of cells in each group (the \code{group.by} column, or the
+identities) inside the magnified region. The landscape's subtitle gives the
+height of the summit and the magnified region's overall entropy.
 }

@@ -54,12 +54,16 @@ devtools::install_github("merlab/MANDALA")
 library(MANDALA)
 ```
 
-**Requirements:** R >= 4.0, Seurat >= 4.0. Seurat v3, v4 and v5 objects are all
-supported; the appropriate `GetAssayData` accessor is selected automatically.
+**Requirements:** R 4.3 or later and Seurat 5.0.1 or later. `SpatialMAP3D()` on a
+Visium image of class VisiumV2 (made by Seurat 5.1 or later, as in `sample_spatial`)
+needs Seurat 5.1 or later. Objects saved with
+an older Seurat can be brought up to date with `SeuratObject::UpdateSeuratObject()`.
 
-**Suggested packages.** `shiny` for `MANDALA()`, `tcltk` for its folder
-dialog, `shadowtext` for haloed labels, `viridisLite` and `ggnewscale` for
-`metric_scale = "colour"`, `patchwork` for `MagnicMAP(combine_plots = TRUE)`.
+**Dependencies.** Everything MANDALA needs is installed with it, `shiny` for
+`MANDALA()` included. For SingleCellExperiment or SpatialExperiment input it
+uses the Bioconductor packages that define those objects, which you will
+already have if you work with them. `tcltk`, which comes with R, opens the
+app's folder dialog.
 
 ## Shiny interface
 

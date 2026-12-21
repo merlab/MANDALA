@@ -7,22 +7,24 @@
 BubbleMAP(
   object,
   reduction = "umap",
-  label = "RefinedLabel",
+  label = "cell_type",
   highlight = NULL,
   palette = NULL,
-  target_cells = 120000,
-  min_class = 200,
+  target_cells = NULL,
+  min_class = 1,
   radius = 0.3,
   min_group = 8,
   rare_relax = 3,
+  small_groups = TRUE,
   bubble_engine = c("hash", "legacy"),
   bubble_max_size = 5,
   bubble_cap_q = 0.98,
   bubble_alpha = 0.55,
   bubble_alpha_hi = 0.95,
   bubble_alpha_oth = 0.15,
-  bubble_min_dens = 0.1,
+  bubble_min_dens = NULL,
   bw_frac = 0.022,
+  bw_adjust = 1,
   gridsize = 400,
   levels_norm = c(0.1, 0.25, 0.42, 0.6, 0.8),
   alpha_top = 0.3,
@@ -71,29 +73,36 @@ BubbleMAP(
   celltype_legend = FALSE,
   legend_ncol = 1,
   legend_key_size = 4,
-  legend_title = "HSC subpopulations",
+  legend_title = "Cell type",
   keep_data = FALSE,
   celltype_legend_title = "Cell type",
   seed = 42
 )
 }
 \arguments{
-\item{object}{A Seurat object, or a data.frame with Dim1/Dim2 (or
-UMAP1/UMAP2) columns plus the label column.}
+\item{object}{A Seurat object, a SingleCellExperiment (read as described in
+\code{?MANDALA}), or a data.frame with Dim1/Dim2 (or UMAP1/UMAP2) columns
+plus the label column.}
 
 \item{reduction}{Reduction supplying the coordinates.}
 
-\item{label}{Column in \code{meta.data} holding the cell type.}
+\item{label}{Column in \code{meta.data} holding the cell type or any other
+grouping ("cell_type" by default).}
 
 \item{highlight}{Cell types to emphasise.}
 
 \item{palette}{Named vector of colours; NULL builds one automatically.}
 
-\item{target_cells}{Cap-based stratified downsample before grouping.}
+\item{target_cells}{Optional cap-based stratified downsample before
+grouping. NULL (default) uses every cell.}
 
-\item{min_class}{Types with fewer cells are collapsed into "Other".}
+\item{min_class}{Types with fewer cells are collapsed into "Other", as is a
+type named "Unknown". The default, 1, keeps every other type.}
 
 \item{radius, min_group, rare_relax}{Bubble grouping parameters.}
+
+\item{small_groups}{Pool the cells left over after grouping into small
+bubbles, per cell type, so every cell is drawn. FALSE leaves them out.}
 
 \item{bubble_engine, bubble_max_size, bubble_cap_q}{Neighbour engine for the
 grouping pass, the largest drawn bubble size, and the quantile at which
@@ -103,10 +112,17 @@ cell counts are capped so a few dense cores do not flatten the size scale.}
 highlighted and "Other" bubbles.}
 
 \item{bubble_min_dens}{Drop bubbles sitting below this normalized density in
-their own class's envelope. NULL keeps all of them.}
+their own class's envelope. NULL (default) keeps all of them.}
 
 \item{bw_frac, gridsize, levels_norm}{Bandwidth fraction, grid size and
 normalized levels for the per-class density contours.}
+
+\item{bw_adjust}{Multiplier on the contour bandwidth: one number for every
+cell type, or a named vector giving some types their own (types not named
+stay at 1). For example \code{c(Megakaryocyte = 2)} smooths only that
+type's outline twice as much. The contours only outline where each type
+lies; bubbles and their counts do not depend on them unless
+\code{bubble_min_dens} is set.}
 
 \item{alpha_top, alpha_top_hi, alpha_other}{Contour fill opacity for normal,
 highlighted and "Other" classes.}
@@ -134,8 +150,10 @@ for labels whose density peak sits inside another class.}
 
 \item{gene, metric}{What to encode when \code{size_by} is "gene" or "metric".}
 
-\item{assay, layer}{Where to read expression from. \code{layer} follows the
-Seurat v5 naming and is mapped to \code{slot} automatically for v3/v4 objects.}
+\item{assay, layer}{Where to read expression from. \code{assay} is "SCT" by
+default; an object without an "SCT" assay is read from its default assay
+instead (for a SingleCellExperiment, its main experiment), with a message.
+\code{layer} follows the Seurat v5 naming.}
 
 \item{slot}{Deprecated alias for \code{layer}, retained for backward
 compatibility. If supplied it overrides \code{layer} and emits a warning.}
@@ -157,16 +175,25 @@ that ring is drawn.}
 \item{bg, title, subtitle}{Panel background colour and plot text.}
 
 \item{celltype_legend, celltype_legend_title, legend_ncol, legend_key_size, legend_title}{Whether to place a full cell-type key outside the panel, and how it is
-titled and laid out.}
+titled and laid out. With \code{size_by = "gene"} the key is drawn unless
+\code{celltype_legend = FALSE} is given, as it shows each type's \\% of
+cells expressing the gene.}
 
 \item{keep_data}{Return the full per-cell data frame in the result. FALSE by
 default, since it keeps one row per cell alive after plotting.}
 
-\item{seed}{Random seed for the greedy grouping pass.}
+\item{seed}{Random seed for the greedy grouping pass (see the section
+"Defaults and the random seed").}
 }
 \value{
 Invisibly, a list with the plot, bubbles, contours, peaks and
-palette.
+palette, plus \code{cells}: one row per cell grouped, with its
+\code{bubble} (row of \code{bubbles}; NA if not drawn) and whether that
+bubble is a \code{small} one. For example,
+\code{subset(object, cells = res$cells$cell[res$cells$small])}.
+With \code{size_by = "gene"}, also \code{expr_by_type}: for each cell
+type, its cells, the \\% with detectable expression (> 0) and the mean;
+each type's entry in the cell-type key shows that \\%.
 }
 \description{
 Pools cells into bubbles by a greedy spatial-hash pass over a 2-D embedding
@@ -174,3 +201,32 @@ and draws them over per-class kernel density contours. Bubble area always
 encodes cell count; gene expression and metadata metrics are carried by
 shape, alpha or color so that size stays comparable across modes.
 }
+\details{
+Every cell is drawn: cells that cannot form a bubble of \code{min_group}
+cells within \code{radius} are pooled again within their own cell type,
+with no minimum, into small bubbles.
+}
+\section{Defaults and the random seed}{
+
+The defaults draw every cell: \code{target_cells = NULL} (no downsampling),
+\code{min_class = 1} (only a type named "Unknown" is pooled into "Other"),
+\code{small_groups = TRUE} (cells left over after the main pass are pooled,
+within their type, into small bubbles) and \code{bubble_min_dens = NULL} (no
+bubble is dropped for lying outside its type's contours). Bubbles are formed
+with \code{radius = 0.30} (in embedding units), \code{min_group = 8} and
+\code{rare_relax = 3}. Contours use a Gaussian kernel whose bandwidth is
+\code{bw_frac = 0.022} of the plot extent, scaled by \code{bw_adjust} (one
+value, or one per cell type), drawn at \code{levels_norm}, which are
+fractions of each type's own peak density.
+
+The seed (\code{seed = 42}) only sets the order in which the greedy pass
+visits cells, and so which cells start bubbles; with \code{target_cells} set,
+it also picks the subsample. The same seed always gives the same layout.
+Cell-type assignment, cell counts and the contours do not depend on it. On
+the 391,963-cell example data with default settings, 20 other seeds gave
+7,508 to 7,591 bubbles (7,574 with seed 42) and drew every cell; the median
+distance from a cell to its bubble stayed at 0.174 to 0.175 embedding units.
+Between seeds, a cell's bubble moved by a median of 0.22 units, less than
+one radius.
+}
+

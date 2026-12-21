@@ -7,15 +7,22 @@
 MANDALA(object, launch.browser = TRUE, ...)
 }
 \arguments{
-\item{object}{A Seurat object.}
+\item{object}{A Seurat object or a SingleCellExperiment.}
 
-\item{launch.browser}{Open in the system browser rather than the RStudio
-pane. TRUE by default: the interactive viewers want the room.}
+\item{launch.browser}{Open in the system browser rather than the IDE's
+viewer pane. TRUE by default: the interactive viewers want the room, and
+closing the browser tab ends the session and hands the console back. In
+Positron, TRUE opens the system browser directly, since Positron would
+otherwise show the app in its Viewer pane, which stays open. FALSE opens
+nothing; pass \code{shiny::paneViewer()} to use the IDE's pane instead,
+and end the session there with the Close MANDALA button.}
 
 \item{...}{Passed to \code{shiny::runApp()}.}
 }
 \value{
-Invisibly, the last figure rendered.
+Invisibly, the last figure rendered: a list of ggplot objects, or
+the path to an interactive viewer's HTML file. NULL if nothing was
+rendered.
 }
 \description{
 Opens a local Shiny app over a Seurat object already in your session. All
@@ -25,4 +32,57 @@ re-running anything by hand, and figures are saved to a folder you pick.
 \details{
 Runs locally, so there is no upload step and no size limit beyond your own
 memory — the object is passed in directly rather than serialised.
+
+Each panel of a figure can be ticked on or off, and panels can be dragged
+into a new order; Save writes what is shown. For MagnicMAP, clicking the
+overview or the entropy landscape moves the magnified region, and dragging
+a box on either magnifies that area.
+
+Closing the browser tab, or clicking Close MANDALA at the top right, asks
+for confirmation first. Once confirmed, the session ends and the R console
+is handed back, with no need to press Esc. The tab-closing dialog is the
+browser's own, and its wording cannot be changed by the page.
 }
+\section{SingleCellExperiment}{
+
+The app and every method also take a SingleCellExperiment, a
+SpatialExperiment included. It is read as a Seurat object holding what
+MANDALA uses:
+\itemize{
+\item its main experiment becomes the default assay, named after its
+\code{mainExpName} ("SCT", for example) or "RNA" when that is not set,
+with \code{counts} and \code{logcounts} as the layers "counts" and
+"data" (with neither, named otherwise or not at all, its first assay
+becomes "data"); each alternative experiment, such as antibody tags,
+becomes an assay of the same name;
+\item all of \code{colData} becomes \code{meta.data}, each column under
+its own name: a nested table or a matrix is flattened into one column
+each ("outer.inner"; "name.1", "name.2" for a matrix without column
+names), and an Rle, a Factor or a list of single values becomes a plain
+column. Only what has no single value per cell (a list of vectors, say)
+is left out, and the message names it. Any metadata column can be
+passed to the methods as the grouping: \code{label} (\code{label_col}
+in \code{HexMAP()}, \code{group.by} in \code{MagnicMAP()}). The
+app's Column menu offers the grouping-like columns, those with few
+enough levels;
+\item cell identities, which \code{MagnicMAP()} groups by when
+\code{group.by} is not given, are the \code{colData} column "ident"
+when there is one (\code{Seurat::as.SingleCellExperiment()} writes it).
+Otherwise all cells form one group, "all cells", so give
+\code{group.by};
+\item each \code{reducedDim} becomes a reduction named in lower case
+without AnnData's "X_" prefix: "UMAP" and "X_umap" both become
+"umap". Reductions kept inside an alternative experiment, where
+\code{Seurat::as.SingleCellExperiment()} puts those computed on that
+assay, are read too;
+\item a SpatialExperiment's spatial coordinates are what
+\code{SpatialMAP3D()} draws.
+}
+Names are adjusted to Seurat's rules: "_" and "|" in feature names become
+"-", assay names keep only letters and digits, and clashing names are
+numbered. The message printed when an object is read lists every change.
+
+This needs the SingleCellExperiment package (and SpatialExperiment for
+spatial data), which any such object already requires.
+}
+

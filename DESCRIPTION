@@ -1,7 +1,7 @@
 Package: MANDALA
 Title: Multiscale Aggregation and Neighborhood Data Analysis for Local Architecture in Spatial and Single Cell RNA Sequencing Study
-Version: 1.0
-Date: 2026-09-27
+Version: 1.1
+Date: 2026-12-21
 Authors@R: c(
     person("Nicolas", "Ho", , "nicolas.ho@uottawa.ca", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3192-3049")),
@@ -13,20 +13,19 @@ Description: MANDALA provides intuitive solutions to visualizing
     so identity, local density, gene expression and metadata remain legible
     at atlas scale. Interactive viewers are written as self-contained HTML 
     and allow exports into vector or high res PNG. Runs locally
-    in R on Seurat v3, v4 and v5 objects.
+    in R on Seurat (version 5.0.1 or later) and SingleCellExperiment objects.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyDataCompression: xz
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends:
-    R (>= 4.0.0)
+    R (>= 4.3.0)
 Imports:
     ggplot2,
     dplyr,
-    Seurat,
-    SeuratObject,
+    Seurat (>= 5.0.1),
+    SeuratObject (>= 5.0.1),
     Matrix,
     ggsci,
     hexbin,
@@ -35,17 +34,24 @@ Imports:
     jsonlite,
     MASS,
     KernSmooth,
-    ggrepel
-Suggests:
+    ggrepel,
     shiny,
-    tcltk,
-    rstudioapi,
-    shadowtext,
-    viridisLite,
-    ggnewscale,
     scales,
+    viridisLite,
+    shadowtext,
+    ggnewscale,
+    rstudioapi,
+    methods
+Suggests:
+    tcltk,
     knitr,
-    rmarkdown
+    rmarkdown,
+    SingleCellExperiment,
+    SummarizedExperiment,
+    S4Vectors,
+    SpatialExperiment
 VignetteBuilder: knitr
+biocViews:
 URL: https://github.com/merlab/MANDALA
 BugReports: https://github.com/merlab/MANDALA/issues
+Config/roxygen2/version: 8.1.2
