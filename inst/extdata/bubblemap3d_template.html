@@ -163,10 +163,40 @@ canvas.dragging{cursor:grabbing}
   .genes{grid-template-columns:repeat(4,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#views{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:8;
+ max-width:calc(100vw - 12px);width:max-content;text-align:center}
+#views .cameraRow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:white;
+ padding:3px;border:1px solid #D7E0E5;border-radius:6px;box-shadow:0 1px 4px #1E3C4C0C}
+#views button{font:500 11.5px/1.24 system-ui,sans-serif;background:transparent;border:0;
+ padding:6px 9px;border-radius:3px;color:#334F5F;cursor:pointer}
+#views button:hover{background:#E9F2F5}#views button[aria-pressed=true]{color:white;background:#1B5869}
+#views button:focus-visible{outline:2px solid #148AC2;outline-offset:2px}
+#viewInfo{font:500 11.5px/1.4 system-ui,sans-serif;color:#375262;margin:5px auto 0;max-width:85vw}
+#viewInfo:empty{display:none}
+body.compactView .masthead,body.compactView .rail,body.compactView .leg{display:none}
+@media(max-width:1340px){.masthead{top:86px;max-width:210px}.leg{top:86px;max-height:calc(100vh - 100px)}.rail{max-height:calc(100vh - 100px)}}
+@media(max-height:860px){.masthead{display:none}.rail{max-height:calc(100vh - 110px)}}
+@media(max-width:900px){.masthead{display:none}.leg{right:8px;top:104px;max-height:calc(100vh - 116px)}.rail{left:8px;bottom:10px;max-height:calc(100vh - 116px)}#views{top:7px}#views button{font-size:11px;padding:5px 7px}}
+@media(max-width:600px){.leg{display:block;min-width:130px;max-width:46vw;top:110px}.rail{width:min(47vw,212px)}}
 </style>
 </head>
 <body>
 <canvas id="stage"></canvas>
+<div id="views" role="group" aria-label="Camera views and display">
+  <div class="cameraRow">
+    <button type="button" data-view="aligned" title="Parallel view with straight axes">Aligned</button>
+    <button type="button" data-view="angled" title="Angled perspective">Angled</button>
+    <button type="button" data-view="front" title="First coordinate versus height">Front</button>
+    <button type="button" data-view="side" title="Second coordinate versus height">Side</button>
+    <button type="button" data-view="top" id="flat" title="Overhead, height off">Top</button>
+    <button type="button" id="resetView" title="Original camera position">Reset</button>
+    <button type="button" id="highlightTop">Highlight top</button>
+    <button type="button" id="viewLabels">Labels</button>
+    <button type="button" id="controlsToggle" title="Toggle legend and controls">Controls</button>
+  </div>
+  <div id="viewInfo" role="status" aria-live="polite"></div>
+</div>
+
 
 <div class="masthead">
   <h1 id="mTitle"></h1>
@@ -214,7 +244,7 @@ canvas.dragging{cursor:grabbing}
   <button class="tbtn" id="savepdf">Save PDF (vector)</button>
   <button class="tbtn" id="save" style="margin-top:10px">Save 300 dpi PNG</button>
   <button class="tbtn" id="save600">Save 600 dpi PNG</button>
-  <button class="tbtn" id="flat">Flat view</button>
+
 </div>
 
 <div class="leg">
@@ -414,7 +444,7 @@ function usePoints(){
   computeStats(); sizeBubbles();
   for (const k in shellCache) delete shellCache[k];
   markLifted(); draw();
-  document.getElementById("tBub").textContent = fmt(B.length) + " bubbles";
+  document.getElementById("tBub").textContent = fmt(B.length) + " points";
 }
 
 function regroup(radius, minGroup){
@@ -431,7 +461,7 @@ function regroup(radius, minGroup){
   computeStats();
   sizeBubbles();
   for (const k in shellCache) delete shellCache[k];
-  draw();
+  markLifted(); draw();
   document.getElementById("tBub").textContent = fmt(B.length) + " bubbles";
 }
 
@@ -862,7 +892,15 @@ function proj(x, y, z){
   const ce = Math.cos(el), se = Math.sin(el);
   const depth = ry*ce + z*se;
   const sy = -ry*se - z*ce;
-  const k = FOC/(FOC + depth);
+  // Parallel projection keeps profile heights independent of depth. The
+  // aligned oblique camera offsets the far edge but keeps x and z orthogonal.
+  if(flat) return {x:W/2+panX+dx*PSCALE,
+                   y:H*.58+panY-dy*PSCALE,k:1,depth:0};
+  if(camera==="aligned"){
+    return {x:W/2+panX+(dx+.165*dy)*PSCALE,
+            y:H*.58+panY-(.18*dy+.79*z)*PSCALE,k:1,depth:dy};
+  }
+  const k = profile()?1:FOC/(FOC + depth);
   return { x: W/2 + panX + rx*PSCALE*k, y: H*0.58 + panY + sy*PSCALE*k*0.86,
            k, depth };
 }
@@ -1039,7 +1077,7 @@ function buildShell(cl, g){
 }
 
 function drawShells(){
-  if (morph < 1) return;
+  if (morph < 1 || elevMul<=0) return;
   /* which type gets a shell is a separate question from whether that type is
      being emphasised, so this reads the top-expressing type directly rather
      than the highlight switch */
@@ -1094,13 +1132,17 @@ function drawShell(cl){
 let picks = [];
 function draw(){
   if (flat){ az = 0; el = Math.PI/2 - 1e-4; }   // straight down
+  if(fitCamera)placeCamera();
   setupCam();
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle = "#FBFBFC"; ctx.fillRect(0,0,W,H);
 
-  if (!flat) drawBackWalls();
-  drawFloorFrame();
-  drawContours();
+  if(parallel()) frameParallel();
+  else {
+    if(!flat) drawBackWalls();
+    drawFloorFrame();
+  }
+  if(!profile()) drawContours();
 
   /* build the draw list: one entry per visible bubble, far to near */
   const list = [];
@@ -1120,6 +1162,8 @@ function draw(){
      picked with H in the legend, in which case every bubble draws at the
      same weight. */
   const liftSet = new Set([...liftPick].filter(c => !hidden.has(c)));
+  const topGroup=winner();
+  if(topGroup) liftSet.add(topGroup);
   const lift = liftSet.size ? true : null;   // keeps the alpha rule below
   picks = [];
 
@@ -1152,8 +1196,9 @@ function draw(){
     picks.push({x:p.x, y:p.y, r:rr, b});
   }
 
-  if (!flat){ drawShells(); drawZAxis(); }
-  drawLabels(list, lift);
+  if (!flat && elevMul>0){ drawShells(); drawZAxis(); }
+  if(showLabels) drawLabels(list, liftSet);
+  if(topGroup) calloutTop(list,topGroup);
 }
 function hexA(hex,a){
   const n = parseInt(hex.slice(1),16);
@@ -1366,7 +1411,7 @@ function drawLabels(list, lift){
      that class's upper quartile so it sits above its own bubbles */
   const items = [];
   for (const cl of CLASSES){
-    if (hidden.has(cl) || !DATA.peaks[cl]) continue;
+    if (hidden.has(cl) || !DATA.peaks[cl] || (!flat && cl===winner())) continue;
     const own = list.filter(o=>o.b.cl===cl);
     const zs = (own.some(o=>!o.b.s) ? own.filter(o=>!o.b.s) : own).map(o=>o.z);
     if (!zs.length) continue;
@@ -1374,7 +1419,7 @@ function drawLabels(list, lift){
     const zq = zs[Math.floor(zs.length*0.80)];
     const p = proj(DATA.peaks[cl][0], DATA.peaks[cl][1], zq);
     items.push({cl, x:p.x, y:p.y - 14, ax:p.x, ay:p.y - 14,
-                lift: cl===lift, depth:p.depth});
+                lift: lift.has(cl), depth:p.depth});
   }
   /* the height ruler and its values stand at the scene's left; a label that
      would cover them is pushed right, clear of them */
@@ -1422,7 +1467,8 @@ const fmt = n => n.toLocaleString("en-US");
 document.getElementById("tCells").textContent = fmt(DATA.n_cells)+" cells";
 document.getElementById("tBub").textContent = fmt(B.length)+" bubbles";
 document.getElementById("tRed").textContent =
-  Math.round(DATA.n_cells/B.length)+"× fewer primitives to draw";
+  (pointMode && DATA.n_cells===B.length) ? "" :
+    Math.round(DATA.n_cells/B.length)+"× fewer primitives to draw";
 document.getElementById("railSub").textContent =
   G.length + (G.length === 1 ? " marker" : " markers");
 document.querySelector(".rail-head span").textContent =
@@ -1490,6 +1536,7 @@ CLASSES.forEach(cl=>{
   const toggle = ()=>{
     hidden.has(cl) ? hidden.delete(cl) : hidden.add(cl);
     li.dataset.off = hidden.has(cl) ? "1" : "0";
+    reflectCamera();
     draw();
   };
   li.onclick = e => {
@@ -1506,10 +1553,7 @@ CLASSES.forEach(cl=>{
   legEl.appendChild(li);
 });
 
-function markLifted(){
-  [...legEl.children].forEach(li=>
-    li.dataset.lift = liftPick.has(li.dataset.cl) ? "1" : "0");
-}
+function markLifted(){reflectCamera();}
 
 /* each type's count, and for a gene the % of its cells expressing it */
 function showPct(){
@@ -1632,15 +1676,157 @@ document.getElementById("save").onclick = () => savePNG(300, "save");
 document.getElementById("save600").onclick = () => savePNG(600, "save600");
 document.getElementById("savepdf").onclick = savePDF;
 
-const flatBtn = document.getElementById("flat");
-let saved = {az, el, panX, panY};
-flatBtn.onclick = ()=>{
-  flat = !flat;
-  flatBtn.setAttribute("aria-pressed", flat);
-  if (flat){ saved = {az, el, panX, panY}; panX = panY = 0; }
-  else if (saved){ az = saved.az; el = saved.el; panX = saved.panX; panY = saved.panY; }
-  draw();
+/* Camera presets share the original bubbles, grouping, density slices and
+   picking. A parallel camera makes quantitative side profiles possible. */
+const camUI=document.getElementById("views");
+const cameraInfo=document.getElementById("viewInfo");
+const topButton=document.getElementById("highlightTop");
+const labelsButton=document.getElementById("viewLabels");
+const controlsButton=document.getElementById("controlsToggle");
+const camNames=["default","angled","aligned","front","side","top"];
+const startView=DATA.flat?"top":(camNames.includes(DATA.view)?DATA.view:"default");
+let camera=startView, fitCamera=false, showLabels=camera==="default";
+let topOn=DATA.highlight_top===true;
+if (window.innerWidth<900) document.body.classList.add("compactView");
+const profile=()=>camera==="front"||camera==="side";
+const parallel=()=>camera==="aligned"||profile();
+function winner(){
+  if(!topOn) return null;
+  const s=geneStats[gi];
+  return s && s.best && !hidden.has(s.best.cl) && s.hi>s.lo &&
+         s.max>s.min && s.best.mIn>s.best.mOut ? s.best.cl : null;
+}
+function reflectCamera(){
+  camUI.querySelectorAll("[data-view]").forEach(b=>
+    b.setAttribute("aria-pressed",String(b.dataset.view===camera)));
+  topButton.setAttribute("aria-pressed",String(topOn));
+  labelsButton.setAttribute("aria-pressed",String(showLabels));
+  controlsButton.setAttribute("aria-pressed",String(!document.body.classList.contains("compactView")));
+  const cl=winner(), g=G[gi], metric=DATA.kinds?.[gi]==="metric";
+  const total=DATA.n_cells;
+  document.getElementById("tRed").textContent=pointMode ? "" :
+    Math.round(total/B.length)+"× fewer primitives to draw";
+  const x=profile()?DATA.axes[camera==="front"?0:1]+" vs "+g:
+    flat?DATA.axes.join(" / "):"";
+  const sel=topOn?(cl?("Highest mean "+g+" · "+(SHORT[cl]||cl)):
+                 "No eligible top group in view"):"";
+  cameraInfo.textContent=[x,sel].filter(Boolean).join("   |   ");
+  topButton.title=(metric?"Metric":"Marker")+" ranking uses the mean of plotted values per group (at least 10 marks). Hidden winners are not relabelled.";
+  for (const row of legEl.children)
+    row.dataset.lift=liftPick.has(row.dataset.cl)||row.dataset.cl===cl?"1":"0";
+}
+function chooseCamera(name){
+  if(!camNames.includes(name)) name="default";
+  camera=name;flat=name==="top";
+  if(name==="default"){az=-.58;el=.30;}
+  if(name==="angled"){az=-.105;el=.295;}
+  if(name==="aligned"){az=0;el=.18;}
+  if(name==="front"){az=0;el=0;}
+  if(name==="side"){az=-Math.PI/2;el=0;}
+  if(flat){az=0;el=Math.PI/2;}
+  zoom=1;panX=panY=0;
+  fitCamera=name!=="default";
+  reflectCamera();draw();
+}
+function freeCamera(){
+  if(flat || camera==="free") return;
+  fitCamera=false;camera="free";reflectCamera();
+}
+function placeCamera(){
+  // Fit by projecting the corners through the active camera. Export reserves
+  // room only for the key, independent of the width of the controls.
+  const paper=exporting || !!ctx._ops;
+  const compact=document.body.classList.contains("compactView");
+  const rail=document.querySelector(".rail").getBoundingClientRect();
+  const key=document.querySelector(".leg").getBoundingClientRect();
+  const reserve=paper ? Math.max(0,...CLASSES.filter(c=>!hidden.has(c)).map(c=>{
+    ctx.font=f(11.5,500);return ctx.measureText(SHORT[c]||c).width+76;
+  })) : 0;
+  const leftPanel=compact||paper?0:rail.right, rightPanel=compact||paper?0:key.width+26;
+  const gap=profile()||camera==="aligned"?Math.max(63,61*fontScale):Math.max(45,50*fontScale);
+  let x0=leftPanel+gap, x1=W-Math.max(reserve,rightPanel)-Math.max(32,30*fontScale);
+  if(x1-x0<W*.28){x0=gap;x1=W-24;}
+  const top=(paper?0:camUI.getBoundingClientRect().bottom)+Math.max(35,33*fontScale);
+  const base=H-Math.max(30,28*fontScale);
+  zoom=1;panX=panY=0;setupCam();
+  const all=[];
+  for(const x of DATA.xr)for(const y of DATA.yr)
+    for(const z of [0,flat?0:span*.46*elevMul])all.push(proj(x,y,z));
+  const L=Math.min(...all.map(p=>p.x))-W/2, R=Math.max(...all.map(p=>p.x))-W/2;
+  const T=Math.min(...all.map(p=>p.y))-H*.58, B0=Math.max(...all.map(p=>p.y))-H*.58;
+  zoom=Math.max(.1,Math.min((x1-x0)/Math.max(1,R-L),(base-top)/Math.max(1,B0-T)))*.97;
+  panX=(x0+x1)/2-W/2-zoom*(L+R)/2;panY=(top+base)/2-H*.58-zoom*(T+B0)/2;
+}
+function frameParallel(){
+  const [x0,x1]=DATA.xr,[y0,y1]=DATA.yr;
+  const side=camera==="side", angled=camera==="aligned";
+  const h=span*.46*elevMul;
+  const from=(s,z)=>side?proj(x0,y0+s*(y1-y0),z):proj(x0+s*(x1-x0),y0,z);
+  const back=(s,z)=>proj(x0+s*(x1-x0),y1,z);
+  const edge=(a,b,col="#D6DFE4",lw=1)=>{
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineWidth=lw;ctx.strokeStyle=col;ctx.stroke();
+  };
+  for(let j=0;j<=4;j++){
+    const z=j*h/4;
+    if(angled) edge(from(0,z),back(0,z));
+    edge(angled?back(0,z):from(0,z),angled?back(1,z):from(1,z));
+  }
+  if(angled){
+    edge(back(0,0),back(0,h));edge(back(1,0),back(1,h));
+    for(let j=1;j<5;j++){
+      edge(from(j/5,0),back(j/5,0),"#E0E7EB");
+      const t=y0+(y1-y0)*j/5;edge(proj(x0,t,0),proj(x1,t,0),"#E0E7EB");
+    }
+    edge(from(1,0),back(1,0),"#869BA7",1.2);
+  }else edge(from(1,0),from(1,h));
+  edge(from(0,0),from(1,0),"#869BA7",1.2);
+  ctx.font=f(10.5,500);ctx.fillStyle="#394D5B";ctx.textAlign="center";
+  const c=from(.5,0);
+  ctx.fillText(DATA.axes[side?1:0],c.x,c.y+17*fontScale);
+  if(angled){
+    const a=from(1,0), b=back(1,0), label=DATA.axes[1];
+    const w=ctx.measureText(label).width;
+    ctx.textAlign="left";
+    const tx=Math.min(W-6-w,(a.x+b.x)*.5+10*fontScale);
+    const ty=(a.y+b.y)*.5+6*fontScale;
+    ctx.fillText(label,tx,ty);
+  }
+}
+function calloutTop(list,cl){
+  if(!cl || !list.length || morph<1 || flat || elevMul<=0) return;
+  // Point at a real high mark close to the median x among elevated marks.
+  const own=list.filter(o=>o.b.cl===cl);
+  if (!own.length) return;
+  let ranked=own.filter(o=>!o.b.s);
+  if(!ranked.length) ranked=own;
+  ranked.sort((a,b)=>b.z-a.z);
+  if(!ranked[0].z) return;
+  const high=ranked.filter(o=>o.z>=.77*ranked[0].z).sort((a,b)=>a.p.x-b.p.x);
+  const o=high[Math.floor(high.length/2)], p=o.p;
+  const name=SHORT[cl]||cl, s=name.charAt(0).toUpperCase()+name.slice(1);
+  ctx.font=f(11.5,650);
+  const w=ctx.measureText(s).width, fs=fontScale;
+  const right=p.x+52*fs+w<W-10 && p.x<W*.63;
+  const dir=right?1:-1;
+  const x=Math.max(w/2+4,Math.min(W-w/2-4,p.x+dir*(36*fs+w/2)));
+  const y=Math.max(15*fs,p.y-22*fs);
+  ctx.lineWidth=1.2;ctx.strokeStyle="#344B59";ctx.beginPath();
+  ctx.moveTo(p.x+dir*(p.r0+2),p.y-2);ctx.lineTo(x-dir*(w/2+4),y-2*fs);ctx.stroke();
+  ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineJoin="round";
+  ctx.strokeStyle="rgba(255,255,255,.96)";ctx.lineWidth=halo(11.5);
+  ctx.strokeText(s,x,y);ctx.fillStyle="#162C3A";ctx.fillText(s,x,y);
+}
+camUI.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+  if (W<900) document.body.classList.add("compactView");
+  chooseCamera(b.dataset.view);
+});
+controlsButton.onclick=()=>{
+  document.body.classList.toggle("compactView");
+  reflectCamera();draw();
 };
+labelsButton.onclick=()=>{showLabels=!showLabels;reflectCamera();draw();};
+topButton.onclick=()=>{topOn=!topOn;reflectCamera();draw();};
+document.getElementById("resetView").onclick=()=>chooseCamera("default");
 
 /* --------------------------------------------------------------- interaction */
 let drag = null;
@@ -1651,9 +1837,9 @@ stage.addEventListener("pointerdown", e=>{
 stage.addEventListener("pointermove", e=>{
   if (drag){
     if (drag.pan || flat){
-      panX = drag.px + (e.clientX-drag.x); panY = drag.py + (e.clientY-drag.y);
+      fitCamera=false;panX = drag.px + (e.clientX-drag.x); panY = drag.py + (e.clientY-drag.y);
     } else {
-      az = drag.az + (e.clientX-drag.x)*0.006;
+      freeCamera();az = drag.az + (e.clientX-drag.x)*0.006;
       el = Math.max(0.06, Math.min(1.45, drag.el + (e.clientY-drag.y)*0.005));
     }
     draw(); return;
@@ -1663,7 +1849,7 @@ stage.addEventListener("pointermove", e=>{
 addEventListener("pointerup", ()=>{ drag = null; stage.classList.remove("dragging"); });
 stage.addEventListener("wheel", e=>{
   e.preventDefault();
-  zoom = Math.max(0.45, Math.min(4.5, zoom * (e.deltaY>0?0.92:1.087)));
+  fitCamera=false;zoom = Math.max(0.45, Math.min(4.5, zoom * (e.deltaY>0?0.92:1.087)));
   draw();
 }, {passive:false});
 
@@ -1693,11 +1879,11 @@ addEventListener("keydown", e=>{
   const k = {ArrowLeft:[-0.09,0],ArrowRight:[0.09,0],ArrowUp:[0,-0.05],ArrowDown:[0,0.05]}[e.key];
   if (!k) return;
   e.preventDefault();
-  az += k[0]; el = Math.max(0.06, Math.min(1.45, el + k[1])); draw();
+  if(flat)return;freeCamera();az += k[0]; el = Math.max(0.06, Math.min(1.45, el + k[1])); draw();
 });
 
 /* initial state, as passed from R */
-flatBtn.setAttribute("aria-pressed", flat);
+reflectCamera();
 
 /* Nothing is contoured or emphasised until the reader picks a type with the
    C and H toggles. R can seed either set: highlight_all = TRUE selects every
@@ -1732,6 +1918,7 @@ if (pointMode && CELLS){
 setGene(gi, true);
 resize();
 updatePtNote();
+chooseCamera(startView);
 </script>
 </body>
 </html>
