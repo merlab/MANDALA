@@ -405,7 +405,8 @@ MagnicMAP <- function(
         geom_text(aes(label = sprintf("%s (%.1f%%)", format(n, big.mark = ","), pct)),
                   hjust = -0.08, size = 3.2) +
         fill_scale +
-        scale_x_continuous(expand = expansion(mult = c(0, 0.3))) +
+        scale_x_continuous(expand = expansion(mult = c(0, 0.6))) +
+        coord_cartesian(clip = "off") +      # a long count may run past the panel
         labs(title = "Cells in magnified region",
              subtitle = sprintf("%s cells from %d of %d groups",
                                 format(n_box, big.mark = ","), nrow(cd), nlevels(grp)),
@@ -549,9 +550,9 @@ MagnicMAP <- function(
                        list(main_plot, entropy_plot, zoom_plot, composition_plot))
       result <- if (length(panels) > 2) {
         patchwork::wrap_plots(panels, ncol = 2) +
-          patchwork::plot_layout(heights = plot_ratio)
+          patchwork::plot_layout(heights = plot_ratio, guides = "collect")
       } else {
-        main_plot / zoom_plot + patchwork::plot_layout(heights = plot_ratio)
+        main_plot / zoom_plot + patchwork::plot_layout(heights = plot_ratio, guides = "collect")
       }
       attr(result, "seurat_version") <- as.character(seurat_version)
       attr(result, "composition") <- composition

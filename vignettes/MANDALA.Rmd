@@ -337,9 +337,11 @@ so that binning shares an interface and a palette with the other methods here.
 
 Draws an overview panel with the region of interest outlined, and a magnified
 panel beneath it, so the inspected region stays locatable within the whole
-embedding.
+embedding. Two more panels are added by default: the entropy landscape, showing
+where groups mix across the embedding, and the cells of each group inside the
+region (`show_entropy`, `show_composition`).
 
-```{r magnic, eval = requireNamespace("patchwork", quietly = TRUE), fig.height = 7}
+```{r magnic, eval = requireNamespace("patchwork", quietly = TRUE), fig.width = 9, fig.height = 8}
 MagnicMAP(
   sample_scRNA,
   point_of_interest = c(0, 5),
@@ -348,13 +350,14 @@ MagnicMAP(
   zoom_factor   = 4,
   pt.size       = 0.5,
   label         = TRUE,
-  label.size    = 2,
+  label.size    = 2.5,
   combine_plots = TRUE
 )
 ```
 
-`combine_plots = FALSE` returns `main_plot`, `zoom_plot` and `zoom_coordinates`
-separately, which is useful when the two panels need different point sizes.
+`combine_plots = FALSE` returns the panels separately (`main_plot`, `zoom_plot`,
+`entropy_plot`, `composition_plot`) with `zoom_coordinates`, which is useful
+when the panels need different point sizes.
 
 # MANDALA
 
