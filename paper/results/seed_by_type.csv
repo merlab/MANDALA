@@ -1,0 +1,232 @@
+run_type,seed,radius,min_group,cell_type,cells,bubbles,small_bubbles
+default,42,0.3,8,B cell,22058,875,556
+default,42,0.3,8,endothelial cell,28775,603,219
+default,42,0.3,8,epithelial cell,56060,1368,521
+default,42,0.3,8,fibroblast,48158,1108,472
+default,42,0.3,8,malignant cell,47827,1104,367
+default,42,0.3,8,mast cell,4534,158,74
+default,42,0.3,8,megakaryocyte,185,22,18
+default,42,0.3,8,mononuclear phagocyte,51636,824,260
+default,42,0.3,8,neutrophil,12033,275,113
+default,42,0.3,8,plasmacytoid dendritic cell,1361,84,55
+default,42,0.3,8,T cell,119336,1153,240
+seed,1,0.3,8,B cell,22058,874,551
+seed,1,0.3,8,endothelial cell,28775,589,219
+seed,1,0.3,8,epithelial cell,56060,1360,508
+seed,1,0.3,8,fibroblast,48158,1102,453
+seed,1,0.3,8,malignant cell,47827,1100,362
+seed,1,0.3,8,mast cell,4534,153,63
+seed,1,0.3,8,megakaryocyte,185,23,20
+seed,1,0.3,8,mononuclear phagocyte,51636,823,251
+seed,1,0.3,8,neutrophil,12033,277,114
+seed,1,0.3,8,plasmacytoid dendritic cell,1361,81,54
+seed,1,0.3,8,T cell,119336,1147,232
+seed,2,0.3,8,B cell,22058,869,548
+seed,2,0.3,8,endothelial cell,28775,598,217
+seed,2,0.3,8,epithelial cell,56060,1373,519
+seed,2,0.3,8,fibroblast,48158,1099,441
+seed,2,0.3,8,malignant cell,47827,1099,360
+seed,2,0.3,8,mast cell,4534,156,75
+seed,2,0.3,8,megakaryocyte,185,22,18
+seed,2,0.3,8,mononuclear phagocyte,51636,812,253
+seed,2,0.3,8,neutrophil,12033,278,113
+seed,2,0.3,8,plasmacytoid dendritic cell,1361,81,50
+seed,2,0.3,8,T cell,119336,1149,257
+seed,3,0.3,8,B cell,22058,883,562
+seed,3,0.3,8,endothelial cell,28775,601,230
+seed,3,0.3,8,epithelial cell,56060,1381,544
+seed,3,0.3,8,fibroblast,48158,1105,445
+seed,3,0.3,8,malignant cell,47827,1106,363
+seed,3,0.3,8,mast cell,4534,155,68
+seed,3,0.3,8,megakaryocyte,185,23,19
+seed,3,0.3,8,mononuclear phagocyte,51636,823,251
+seed,3,0.3,8,neutrophil,12033,271,107
+seed,3,0.3,8,plasmacytoid dendritic cell,1361,83,53
+seed,3,0.3,8,T cell,119336,1160,245
+seed,4,0.3,8,B cell,22058,877,563
+seed,4,0.3,8,endothelial cell,28775,599,217
+seed,4,0.3,8,epithelial cell,56060,1364,533
+seed,4,0.3,8,fibroblast,48158,1096,452
+seed,4,0.3,8,malignant cell,47827,1094,352
+seed,4,0.3,8,mast cell,4534,151,65
+seed,4,0.3,8,megakaryocyte,185,21,18
+seed,4,0.3,8,mononuclear phagocyte,51636,809,237
+seed,4,0.3,8,neutrophil,12033,278,113
+seed,4,0.3,8,plasmacytoid dendritic cell,1361,81,52
+seed,4,0.3,8,T cell,119336,1138,215
+seed,5,0.3,8,B cell,22058,876,551
+seed,5,0.3,8,endothelial cell,28775,593,212
+seed,5,0.3,8,epithelial cell,56060,1375,528
+seed,5,0.3,8,fibroblast,48158,1104,459
+seed,5,0.3,8,malignant cell,47827,1110,381
+seed,5,0.3,8,mast cell,4534,150,63
+seed,5,0.3,8,megakaryocyte,185,22,18
+seed,5,0.3,8,mononuclear phagocyte,51636,817,256
+seed,5,0.3,8,neutrophil,12033,274,110
+seed,5,0.3,8,plasmacytoid dendritic cell,1361,83,54
+seed,5,0.3,8,T cell,119336,1143,239
+seed,6,0.3,8,B cell,22058,880,559
+seed,6,0.3,8,endothelial cell,28775,601,229
+seed,6,0.3,8,epithelial cell,56060,1373,530
+seed,6,0.3,8,fibroblast,48158,1106,458
+seed,6,0.3,8,malignant cell,47827,1100,361
+seed,6,0.3,8,mast cell,4534,151,64
+seed,6,0.3,8,megakaryocyte,185,24,20
+seed,6,0.3,8,mononuclear phagocyte,51636,822,264
+seed,6,0.3,8,neutrophil,12033,265,99
+seed,6,0.3,8,plasmacytoid dendritic cell,1361,81,51
+seed,6,0.3,8,T cell,119336,1152,244
+seed,7,0.3,8,B cell,22058,879,550
+seed,7,0.3,8,endothelial cell,28775,599,212
+seed,7,0.3,8,epithelial cell,56060,1376,545
+seed,7,0.3,8,fibroblast,48158,1114,466
+seed,7,0.3,8,malignant cell,47827,1102,365
+seed,7,0.3,8,mast cell,4534,152,66
+seed,7,0.3,8,megakaryocyte,185,23,19
+seed,7,0.3,8,mononuclear phagocyte,51636,821,258
+seed,7,0.3,8,neutrophil,12033,274,106
+seed,7,0.3,8,plasmacytoid dendritic cell,1361,86,54
+seed,7,0.3,8,T cell,119336,1145,234
+seed,8,0.3,8,B cell,22058,872,550
+seed,8,0.3,8,endothelial cell,28775,603,222
+seed,8,0.3,8,epithelial cell,56060,1364,537
+seed,8,0.3,8,fibroblast,48158,1099,452
+seed,8,0.3,8,malignant cell,47827,1106,365
+seed,8,0.3,8,mast cell,4534,159,71
+seed,8,0.3,8,megakaryocyte,185,23,19
+seed,8,0.3,8,mononuclear phagocyte,51636,815,258
+seed,8,0.3,8,neutrophil,12033,270,105
+seed,8,0.3,8,plasmacytoid dendritic cell,1361,80,52
+seed,8,0.3,8,T cell,119336,1149,230
+seed,9,0.3,8,B cell,22058,873,552
+seed,9,0.3,8,endothelial cell,28775,597,214
+seed,9,0.3,8,epithelial cell,56060,1382,543
+seed,9,0.3,8,fibroblast,48158,1104,455
+seed,9,0.3,8,malignant cell,47827,1104,374
+seed,9,0.3,8,mast cell,4534,150,67
+seed,9,0.3,8,megakaryocyte,185,22,17
+seed,9,0.3,8,mononuclear phagocyte,51636,828,256
+seed,9,0.3,8,neutrophil,12033,265,102
+seed,9,0.3,8,plasmacytoid dendritic cell,1361,81,51
+seed,9,0.3,8,T cell,119336,1150,229
+seed,10,0.3,8,B cell,22058,884,561
+seed,10,0.3,8,endothelial cell,28775,602,228
+seed,10,0.3,8,epithelial cell,56060,1374,538
+seed,10,0.3,8,fibroblast,48158,1110,459
+seed,10,0.3,8,malignant cell,47827,1110,368
+seed,10,0.3,8,mast cell,4534,153,63
+seed,10,0.3,8,megakaryocyte,185,23,20
+seed,10,0.3,8,mononuclear phagocyte,51636,811,262
+seed,10,0.3,8,neutrophil,12033,270,106
+seed,10,0.3,8,plasmacytoid dendritic cell,1361,86,58
+seed,10,0.3,8,T cell,119336,1151,233
+seed,11,0.3,8,B cell,22058,884,559
+seed,11,0.3,8,endothelial cell,28775,585,208
+seed,11,0.3,8,epithelial cell,56060,1362,527
+seed,11,0.3,8,fibroblast,48158,1114,458
+seed,11,0.3,8,malignant cell,47827,1082,345
+seed,11,0.3,8,mast cell,4534,157,71
+seed,11,0.3,8,megakaryocyte,185,24,21
+seed,11,0.3,8,mononuclear phagocyte,51636,823,258
+seed,11,0.3,8,neutrophil,12033,275,107
+seed,11,0.3,8,plasmacytoid dendritic cell,1361,83,52
+seed,11,0.3,8,T cell,119336,1142,222
+seed,12,0.3,8,B cell,22058,872,556
+seed,12,0.3,8,endothelial cell,28775,600,224
+seed,12,0.3,8,epithelial cell,56060,1364,518
+seed,12,0.3,8,fibroblast,48158,1104,462
+seed,12,0.3,8,malignant cell,47827,1111,368
+seed,12,0.3,8,mast cell,4534,152,63
+seed,12,0.3,8,megakaryocyte,185,22,18
+seed,12,0.3,8,mononuclear phagocyte,51636,811,251
+seed,12,0.3,8,neutrophil,12033,271,102
+seed,12,0.3,8,plasmacytoid dendritic cell,1361,81,53
+seed,12,0.3,8,T cell,119336,1141,235
+seed,13,0.3,8,B cell,22058,872,547
+seed,13,0.3,8,endothelial cell,28775,598,220
+seed,13,0.3,8,epithelial cell,56060,1377,540
+seed,13,0.3,8,fibroblast,48158,1109,466
+seed,13,0.3,8,malignant cell,47827,1098,356
+seed,13,0.3,8,mast cell,4534,153,68
+seed,13,0.3,8,megakaryocyte,185,23,19
+seed,13,0.3,8,mononuclear phagocyte,51636,828,268
+seed,13,0.3,8,neutrophil,12033,274,112
+seed,13,0.3,8,plasmacytoid dendritic cell,1361,80,52
+seed,13,0.3,8,T cell,119336,1145,239
+seed,14,0.3,8,B cell,22058,874,553
+seed,14,0.3,8,endothelial cell,28775,600,219
+seed,14,0.3,8,epithelial cell,56060,1370,535
+seed,14,0.3,8,fibroblast,48158,1111,458
+seed,14,0.3,8,malignant cell,47827,1101,362
+seed,14,0.3,8,mast cell,4534,151,65
+seed,14,0.3,8,megakaryocyte,185,23,20
+seed,14,0.3,8,mononuclear phagocyte,51636,819,260
+seed,14,0.3,8,neutrophil,12033,266,106
+seed,14,0.3,8,plasmacytoid dendritic cell,1361,80,49
+seed,14,0.3,8,T cell,119336,1159,236
+seed,15,0.3,8,B cell,22058,878,561
+seed,15,0.3,8,endothelial cell,28775,599,207
+seed,15,0.3,8,epithelial cell,56060,1366,532
+seed,15,0.3,8,fibroblast,48158,1106,449
+seed,15,0.3,8,malignant cell,47827,1100,353
+seed,15,0.3,8,mast cell,4534,150,64
+seed,15,0.3,8,megakaryocyte,185,23,20
+seed,15,0.3,8,mononuclear phagocyte,51636,824,253
+seed,15,0.3,8,neutrophil,12033,277,116
+seed,15,0.3,8,plasmacytoid dendritic cell,1361,80,50
+seed,15,0.3,8,T cell,119336,1160,236
+seed,16,0.3,8,B cell,22058,877,552
+seed,16,0.3,8,endothelial cell,28775,586,207
+seed,16,0.3,8,epithelial cell,56060,1375,530
+seed,16,0.3,8,fibroblast,48158,1105,464
+seed,16,0.3,8,malignant cell,47827,1105,350
+seed,16,0.3,8,mast cell,4534,153,62
+seed,16,0.3,8,megakaryocyte,185,24,20
+seed,16,0.3,8,mononuclear phagocyte,51636,824,252
+seed,16,0.3,8,neutrophil,12033,272,110
+seed,16,0.3,8,plasmacytoid dendritic cell,1361,82,49
+seed,16,0.3,8,T cell,119336,1147,241
+seed,17,0.3,8,B cell,22058,876,562
+seed,17,0.3,8,endothelial cell,28775,611,226
+seed,17,0.3,8,epithelial cell,56060,1364,522
+seed,17,0.3,8,fibroblast,48158,1119,469
+seed,17,0.3,8,malignant cell,47827,1109,363
+seed,17,0.3,8,mast cell,4534,154,67
+seed,17,0.3,8,megakaryocyte,185,23,19
+seed,17,0.3,8,mononuclear phagocyte,51636,816,248
+seed,17,0.3,8,neutrophil,12033,268,105
+seed,17,0.3,8,plasmacytoid dendritic cell,1361,82,52
+seed,17,0.3,8,T cell,119336,1163,223
+seed,18,0.3,8,B cell,22058,871,554
+seed,18,0.3,8,endothelial cell,28775,593,221
+seed,18,0.3,8,epithelial cell,56060,1384,547
+seed,18,0.3,8,fibroblast,48158,1106,447
+seed,18,0.3,8,malignant cell,47827,1098,348
+seed,18,0.3,8,mast cell,4534,159,67
+seed,18,0.3,8,megakaryocyte,185,22,19
+seed,18,0.3,8,mononuclear phagocyte,51636,835,270
+seed,18,0.3,8,neutrophil,12033,267,107
+seed,18,0.3,8,plasmacytoid dendritic cell,1361,85,55
+seed,18,0.3,8,T cell,119336,1141,229
+seed,19,0.3,8,B cell,22058,877,553
+seed,19,0.3,8,endothelial cell,28775,594,216
+seed,19,0.3,8,epithelial cell,56060,1369,530
+seed,19,0.3,8,fibroblast,48158,1101,460
+seed,19,0.3,8,malignant cell,47827,1108,370
+seed,19,0.3,8,mast cell,4534,150,66
+seed,19,0.3,8,megakaryocyte,185,22,19
+seed,19,0.3,8,mononuclear phagocyte,51636,825,264
+seed,19,0.3,8,neutrophil,12033,276,115
+seed,19,0.3,8,plasmacytoid dendritic cell,1361,82,51
+seed,19,0.3,8,T cell,119336,1150,229
+seed,20,0.3,8,B cell,22058,876,557
+seed,20,0.3,8,endothelial cell,28775,597,216
+seed,20,0.3,8,epithelial cell,56060,1361,523
+seed,20,0.3,8,fibroblast,48158,1110,447
+seed,20,0.3,8,malignant cell,47827,1096,371
+seed,20,0.3,8,mast cell,4534,148,60
+seed,20,0.3,8,megakaryocyte,185,23,20
+seed,20,0.3,8,mononuclear phagocyte,51636,814,256
+seed,20,0.3,8,neutrophil,12033,270,109
+seed,20,0.3,8,plasmacytoid dendritic cell,1361,80,49
+seed,20,0.3,8,T cell,119336,1148,232

@@ -97,7 +97,9 @@ A greedy pass repeatedly picks an unassigned seed cell, absorbs every unassigned
 cell of the same class within `radius`, and emits one bubble whose area encodes
 the number of cells absorbed. Because bubbles form from the cells themselves
 rather than from a fixed grid, their positions follow the local structure of the
-embedding rather than an arbitrary lattice.
+embedding rather than an arbitrary lattice. Cells left over when no seed can
+gather `min_group` neighbours are pooled, within their class, into small
+bubbles (`small_groups = TRUE`), so every cell is drawn.
 
 Neighbour queries use a uniform spatial hash whose cell size equals `radius`.
 Any point within `radius` of a seed must lie in the seed's own grid cell or one
@@ -183,17 +185,19 @@ because it moves to the outline.
 | --- | --- | --- |
 | `radius` | `0.30` | Neighbourhood radius. Larger values merge more aggressively; check bubble counts before settling. |
 | `min_group` | `8` | Minimum cells per bubble. |
-| `min_class` | `200` | Populations below this are pooled into "Other" and dropped from labels and legend. |
+| `min_class` | `1` | Populations below this are pooled into "Other". The default pools only a type named "Unknown". |
 | `rare_relax` | `3` | Classes with fewer than `rare_relax * min_group` cells get a proportionally reduced threshold. `NULL` disables. |
-| `target_cells` | `120000` | Stratified per-class cap. `NULL` uses every cell. |
-| `bubble_min_dens` | `0.10` | Drops bubbles outside their own class density envelope. `NULL` keeps all. |
+| `small_groups` | `TRUE` | Pools cells left over after the main pass, within their class, into small bubbles, so every cell is drawn. `res$cells` lists each cell with its bubble. |
+| `target_cells` | `NULL` | Stratified per-class cap. `NULL` uses every cell. |
+| `bubble_min_dens` | `NULL` | Drops bubbles outside their own class density envelope. `NULL` keeps all. |
+| `seed` | `42` | Sets only the order in which cells are visited. The same seed gives the same layout. |
 | `highlight` | `NULL` | Class names to emphasise. Must match the metadata exactly. |
 | `bubble_engine` | `"hash"` | Spatial-hash neighbour lookup. `"legacy"` uses RANN. |
 
-`min_class` is the parameter most likely to surprise you. If a cell type
-disappears from the plot, check its size against `min_class` before adjusting
-anything else. Classes that form no bubbles are reported by name when the
-function runs.
+With the defaults every cell is drawn. If a cell type disappears from the plot,
+check its size against `min_class`, and whether `small_groups` or
+`bubble_min_dens` was changed, before adjusting anything else. Classes that
+form no bubbles are reported by name when the function runs.
 
 `radius` and `min_group` interact: a bubble needs `min_group` cells within
 `radius`, so raising the radius and the threshold together keeps bubble counts

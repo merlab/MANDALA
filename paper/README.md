@@ -1,6 +1,6 @@
 # MANDALA benchmarks for Table 1
 
-The pan-cancer example contains 391,963 cells from 11 annotated cell types. The mouse gastrulation example contains 6,875 cells from six samples. The comparisons below follow the three sections of Table 1. Runtime and memory are reported separately.
+The pan-cancer example contains 391,963 cells from 11 annotated cell types. The mouse gastrulation example contains 6,875 cells from six samples. The comparisons below follow the three sections of Table 1. Runtime, memory and the random seed are reported separately.
 
 ## A. Cell-type displays
 
@@ -55,3 +55,21 @@ These measurements cover the pan-cancer example, including drawing, with R 4.4.3
 | MagnicMAP | 3 | 2.71 | 2.66–3.40 | 1,495 | 689 |
 
 These runs use one dataset size. They do not estimate how runtime or memory scales with the number of cells.
+
+## Random seed
+
+BubbleMAP was run on the pan-cancer example at its default settings with seed 42 and with seeds 1 to 20. The seed sets only the order in which cells are visited, and the same seed reproduces the same layout. Movement and agreement compare seeds 1 to 20 with seed 42. Movement is the distance between a cell’s bubble centre in the two runs. Agreement is the percentage of cells drawn in the same grid box and colour.
+
+| Measure | Range across runs |
+|---|---:|
+| Cells drawn | 391,963 in every run |
+| Bubbles | 7,508–7,591 (CV 0.28%) |
+| Small bubbles | 2,817–2,896 |
+| Megakaryocyte bubbles | 21–24 |
+| Position error, median (% of map) | 0.516–0.520 |
+| Movement, median (UMAP units) | 0.22–0.23 |
+| Cells moving less than the 0.30 radius (%) | 70.4–71.8 |
+| Agreement on a 4% grid (%) | 93.4–94.0 |
+| Agreement on a 2% grid (%) | 81.7–82.8 |
+
+Other settings were not varied.

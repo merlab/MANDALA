@@ -39,7 +39,10 @@ BubbleMAP3D(
   launch = TRUE,
   template = NULL,
   seed = 42,
-  mark_radius = NULL
+  mark_radius = NULL,
+  view = c("default", "angled", "aligned", "front", "side", "top"),
+  highlight_top = FALSE,
+  shell_types = NULL
 )
 }
 \arguments{
@@ -105,8 +108,7 @@ from the 2-D call and pass it in:
 
 \item{elevation, shell, highlight_all, highlight_lifted, flat}{Initial state of the viewer
 controls. \code{flat = TRUE} opens overhead with height switched off,
-matching the \code{\link{BubbleMAP}} layout; the button toggles between
-them. Use \code{\link{BubbleMAP}} for a scripted, vector print figure.
+matching the \code{\link{BubbleMAP}} layout. Use the camera buttons to switch views. Use \code{\link{BubbleMAP}} for a scripted, vector print figure.
 \code{shell} and \code{highlight_lifted} have no effect: types are
 contoured and highlighted with the C and H toggles in the viewer's legend.}
 
@@ -131,6 +133,12 @@ Defaults to the first one supplied.}
 opens with; the viewer's Mark size slider scales from it. NULL (the
 default) keeps the viewer's own size, 1.67\\% of the plot extent.
 \code{\link{SpatialMAP3D}} sets it in point mode so spots do not overlap.}
+
+\item{view}{Opening camera. Front uses the first coordinate, Side the second. Aligned uses parallel axes. Top turns off height. Flat takes priority.}
+
+\item{highlight_top}{Show a callout for the highest unweighted mean of the current marker across displayed marks per group. At least ten marks are required. A hidden winner is not replaced.}
+
+\item{shell_types}{Initial contour labels. Use the C controls to change them. NULL opens without shells.}
 }
 \value{
 The path to the written HTML file, invisibly.
