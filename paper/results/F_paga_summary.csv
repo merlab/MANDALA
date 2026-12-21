@@ -1,0 +1,6 @@
+quantity,value
+PAGA computed by,"scanpy 1.12.6, anndata 0.13.5"
+pairs of cell types (both with >= 30 cells),210
+"Spearman, PAGA connectivity (PCA graph) vs HexMAP co-occurrence (UMAP)",0.768
+"of the 10 most connected pairs, how many are among the 10 highest co-occurrences",6
+"scanpy vs R re-implementation, Spearman over pairs",1

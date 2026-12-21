@@ -1,0 +1,16 @@
+m1,m2,kind,n,spearman,spearman_mixed_only,auc_m1_finds_mixed,auc_m2_finds_mixed
+MagnicMAP 2.5%,MagnicMAP 1%,MANDALA vs MANDALA,6875,0.741,0.557,0.946,0.844
+MagnicMAP 2.5%,HexMAP,MANDALA vs MANDALA,6765,0.785,0.751,0.946,0.857
+MagnicMAP 2.5%,"kNN entropy k=30, UMAP",MANDALA vs reference,6875,0.821,0.834,0.946,0.912
+MagnicMAP 2.5%,"kNN entropy k=30, PCA",MANDALA vs reference,6875,0.803,0.461,0.946,
+MagnicMAP 2.5%,"LISI, PCA",MANDALA vs reference,6875,0.846,0.412,0.946,0.995
+MagnicMAP 1%,HexMAP,MANDALA vs MANDALA,6765,0.735,0.689,0.844,0.857
+MagnicMAP 1%,"kNN entropy k=30, UMAP",MANDALA vs reference,6875,0.652,0.489,0.844,0.912
+MagnicMAP 1%,"kNN entropy k=30, PCA",MANDALA vs reference,6875,0.613,0.116,0.844,
+MagnicMAP 1%,"LISI, PCA",MANDALA vs reference,6875,0.643,0.163,0.844,0.995
+HexMAP,"kNN entropy k=30, UMAP",MANDALA vs reference,6765,0.87,0.761,0.857,0.912
+HexMAP,"kNN entropy k=30, PCA",MANDALA vs reference,6765,0.737,0.361,0.857,
+HexMAP,"LISI, PCA",MANDALA vs reference,6765,0.726,0.37,0.857,0.995
+"kNN entropy k=30, UMAP","kNN entropy k=30, PCA",reference vs reference,6875,0.812,0.479,0.912,
+"kNN entropy k=30, UMAP","LISI, PCA",reference vs reference,6875,0.79,0.459,0.912,0.995
+"kNN entropy k=30, PCA","LISI, PCA",reference vs reference,6875,0.917,0.789,,0.995

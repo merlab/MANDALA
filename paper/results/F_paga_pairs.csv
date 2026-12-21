@@ -1,0 +1,407 @@
+type_a,type_b,cells_a,cells_b,paga_connectivity,inter_edges,hexmap_cooccurrence
+Blood progenitors 1,Blood progenitors 2,61,63,1,199,5.58
+Caudal epiblast,Caudal Mesoderm,81,9,1,112,38.1
+Caudal epiblast,Caudal neurectoderm,81,12,1,41,7.07
+Caudal Mesoderm,Caudal neurectoderm,9,12,1,1,0
+Anterior Primitive Streak,Def. endoderm,97,93,1,216,5.07
+Blood progenitors 2,Erythroid1,63,1,1,15,0
+Allantois,ExE mesoderm,1,40,1,10,85.9
+Def. endoderm,Gut,93,57,1,272,8.11
+Blood progenitors 1,Haematoendothelial progenitors,61,93,1,266,6.23
+Caudal epiblast,Intermediate mesoderm,81,41,1,41,5.17
+Caudal Mesoderm,Intermediate mesoderm,9,41,1,10,0
+ExE mesoderm,Intermediate mesoderm,40,41,1,68,1.68
+Allantois,Mesenchyme,1,227,1,7,7.57
+ExE mesoderm,Mesenchyme,40,227,1,215,2.82
+Haematoendothelial progenitors,Mesenchyme,93,227,1,90,1.66
+ExE mesoderm,Mixed mesoderm,40,219,1,167,13.4
+Haematoendothelial progenitors,Mixed mesoderm,93,219,1,117,0.374
+Intermediate mesoderm,Mixed mesoderm,41,219,1,257,8.16
+Intermediate mesoderm,Nascent mesoderm,41,428,1,154,2.36
+Mixed mesoderm,Nascent mesoderm,219,428,1,953,2.51
+Def. endoderm,Notochord,93,23,1,122,0
+Mixed mesoderm,Paraxial mesoderm,219,15,1,162,2.96
+Caudal epiblast,PGC,81,28,1,21,18.4
+Caudal Mesoderm,PGC,9,28,1,30,40.1
+Intermediate mesoderm,PGC,41,28,1,13,15.3
+Mixed mesoderm,PGC,219,28,1,49,1.29
+Mesenchyme,Pharyngeal mesoderm,227,30,1,66,1.77
+Mixed mesoderm,Pharyngeal mesoderm,219,30,1,292,4.38
+Paraxial mesoderm,Pharyngeal mesoderm,15,30,1,60,2.55
+Anterior Primitive Streak,Primitive Streak,97,744,1,340,0.798
+Caudal epiblast,Primitive Streak,81,744,1,260,0.845
+Caudal neurectoderm,Primitive Streak,12,744,1,76,0.824
+Caudal neurectoderm,Rostral neurectoderm,12,303,1,91,5.25
+Caudal epiblast,Somitic mesoderm,81,6,1,32,0
+Caudal Mesoderm,Somitic mesoderm,9,6,1,1,0
+Intermediate mesoderm,Somitic mesoderm,41,6,1,2,14
+Nascent mesoderm,Somitic mesoderm,428,6,1,52,0
+Caudal epiblast,Surface ectoderm,81,58,1,27,2.28
+Caudal Mesoderm,Surface ectoderm,9,58,1,4,0
+PGC,Surface ectoderm,28,58,1,94,5.41
+Rostral neurectoderm,Surface ectoderm,303,58,1,282,4.89
+Caudal Mesoderm,Mixed mesoderm,9,219,0.996,8,0
+Caudal epiblast,Rostral neurectoderm,81,303,0.96,96,0.292
+Caudal Mesoderm,Nascent mesoderm,9,428,0.765,12,0
+Epiblast,Rostral neurectoderm,1433,303,0.753,1332,0.338
+Caudal epiblast,Nascent mesoderm,81,428,0.751,106,0.481
+Gut,Surface ectoderm,57,58,0.668,9,0
+ExE mesoderm,PGC,40,28,0.658,3,0
+Gut,Visceral endoderm,57,223,0.657,34,0.451
+Haematoendothelial progenitors,Pharyngeal mesoderm,93,30,0.616,7,0
+Primitive Streak,Rostral neurectoderm,744,303,0.601,552,2.22
+Mesenchyme,Mixed mesoderm,227,219,0.528,107,0.882
+Epiblast,Primitive Streak,1433,744,0.46,1997,0.448
+Mesenchyme,Surface ectoderm,227,58,0.448,24,0
+Def. endoderm,Somitic mesoderm,93,6,0.44,1,0
+ExE mesoderm,Gut,40,57,0.431,4,0
+Nascent mesoderm,PGC,428,28,0.41,20,0.267
+ExE mesoderm,Pharyngeal mesoderm,40,30,0.409,2,0
+Nascent mesoderm,Primitive Streak,428,744,0.3,389,0.294
+Primitive Streak,Surface ectoderm,744,58,0.29,51,0.229
+Caudal epiblast,Def. endoderm,81,93,0.228,7,0
+ExE endoderm,Visceral endoderm,872,223,0.22,174,0.236
+Anterior Primitive Streak,Nascent mesoderm,97,428,0.183,31,0
+PGC,Primitive Streak,28,744,0.177,15,0.06
+Mixed mesoderm,Surface ectoderm,219,58,0.174,9,0.0361
+ExE mesoderm,Haematoendothelial progenitors,40,93,0.132,2,0.264
+Anterior Primitive Streak,Caudal epiblast,97,81,0.125,4,0.0625
+PGC,Rostral neurectoderm,28,303,0.116,4,0
+Haematoendothelial progenitors,Nascent mesoderm,93,428,0.0987,16,0
+Def. endoderm,Primitive Streak,93,744,0.0816,23,0.00828
+Def. endoderm,Surface ectoderm,93,58,0.0455,1,0
+Anterior Primitive Streak,Gut,97,57,0.0444,1,0
+ExE mesoderm,Nascent mesoderm,40,428,0.043,3,0.191
+Gut,Mixed mesoderm,57,219,0.0393,2,0
+Nascent mesoderm,Paraxial mesoderm,428,15,0.0382,1,0
+Caudal Mesoderm,Primitive Streak,9,744,0.0367,1,0
+Caudal epiblast,Mixed mesoderm,81,219,0.0277,2,0.0258
+Intermediate mesoderm,Mesenchyme,41,227,0.0264,1,0
+Def. endoderm,Mixed mesoderm,93,219,0.0241,2,0
+Def. endoderm,Visceral endoderm,93,223,0.0237,2,0
+Gut,Mesenchyme,57,227,0.019,1,0
+Intermediate mesoderm,Primitive Streak,41,744,0.0161,2,0
+ExE endoderm,Parietal endoderm,872,39,0.0144,2,0
+Def. endoderm,Nascent mesoderm,93,428,0.0123,2,0
+Nascent mesoderm,Surface ectoderm,428,58,0.00989,1,0.0755
+Mixed mesoderm,Rostral neurectoderm,219,303,0.0037,1,0
+Caudal epiblast,Epiblast,81,1433,0.00212,1,0
+Def. endoderm,Epiblast,93,1433,0.00184,1,0
+Anterior Primitive Streak,Epiblast,97,1433,0.00177,1,0
+Allantois,Anterior Primitive Streak,1,97,0,0,0
+Allantois,Blood progenitors 1,1,61,0,0,0
+Anterior Primitive Streak,Blood progenitors 1,97,61,0,0,0
+Allantois,Blood progenitors 2,1,63,0,0,0
+Anterior Primitive Streak,Blood progenitors 2,97,63,0,0,0
+Allantois,Caudal epiblast,1,81,0,0,0
+Blood progenitors 1,Caudal epiblast,61,81,0,0,0
+Blood progenitors 2,Caudal epiblast,63,81,0,0,0
+Allantois,Caudal Mesoderm,1,9,0,0,0
+Anterior Primitive Streak,Caudal Mesoderm,97,9,0,0,0
+Blood progenitors 1,Caudal Mesoderm,61,9,0,0,0
+Blood progenitors 2,Caudal Mesoderm,63,9,0,0,0
+Allantois,Caudal neurectoderm,1,12,0,0,0
+Anterior Primitive Streak,Caudal neurectoderm,97,12,0,0,0
+Blood progenitors 1,Caudal neurectoderm,61,12,0,0,0
+Blood progenitors 2,Caudal neurectoderm,63,12,0,0,0
+Allantois,Def. endoderm,1,93,0,0,0
+Blood progenitors 1,Def. endoderm,61,93,0,0,0
+Blood progenitors 2,Def. endoderm,63,93,0,0,0
+Caudal Mesoderm,Def. endoderm,9,93,0,0,0
+Caudal neurectoderm,Def. endoderm,12,93,0,0,0
+Allantois,Epiblast,1,1433,0,0,0
+Blood progenitors 1,Epiblast,61,1433,0,0,0
+Blood progenitors 2,Epiblast,63,1433,0,0,0
+Caudal Mesoderm,Epiblast,9,1433,0,0,0
+Caudal neurectoderm,Epiblast,12,1433,0,0,0
+Allantois,Erythroid1,1,1,0,0,0
+Anterior Primitive Streak,Erythroid1,97,1,0,0,0
+Blood progenitors 1,Erythroid1,61,1,0,0,0
+Caudal epiblast,Erythroid1,81,1,0,0,0
+Caudal Mesoderm,Erythroid1,9,1,0,0,0
+Caudal neurectoderm,Erythroid1,12,1,0,0,0
+Def. endoderm,Erythroid1,93,1,0,0,0
+Epiblast,Erythroid1,1433,1,0,0,0
+Allantois,ExE ectoderm,1,1578,0,0,0
+Anterior Primitive Streak,ExE ectoderm,97,1578,0,0,0
+Blood progenitors 1,ExE ectoderm,61,1578,0,0,0
+Blood progenitors 2,ExE ectoderm,63,1578,0,0,0
+Caudal epiblast,ExE ectoderm,81,1578,0,0,0
+Caudal Mesoderm,ExE ectoderm,9,1578,0,0,0
+Caudal neurectoderm,ExE ectoderm,12,1578,0,0,0
+Def. endoderm,ExE ectoderm,93,1578,0,0,0
+Epiblast,ExE ectoderm,1433,1578,0,0,0
+Erythroid1,ExE ectoderm,1,1578,0,0,0
+Allantois,ExE endoderm,1,872,0,0,0
+Anterior Primitive Streak,ExE endoderm,97,872,0,0,0
+Blood progenitors 1,ExE endoderm,61,872,0,0,0
+Blood progenitors 2,ExE endoderm,63,872,0,0,0
+Caudal epiblast,ExE endoderm,81,872,0,0,0
+Caudal Mesoderm,ExE endoderm,9,872,0,0,0
+Caudal neurectoderm,ExE endoderm,12,872,0,0,0
+Def. endoderm,ExE endoderm,93,872,0,0,0
+Epiblast,ExE endoderm,1433,872,0,0,0
+Erythroid1,ExE endoderm,1,872,0,0,0
+ExE ectoderm,ExE endoderm,1578,872,0,0,0
+Anterior Primitive Streak,ExE mesoderm,97,40,0,0,0
+Blood progenitors 1,ExE mesoderm,61,40,0,0,0
+Blood progenitors 2,ExE mesoderm,63,40,0,0,0
+Caudal epiblast,ExE mesoderm,81,40,0,0,0
+Caudal Mesoderm,ExE mesoderm,9,40,0,0,0
+Caudal neurectoderm,ExE mesoderm,12,40,0,0,0
+Def. endoderm,ExE mesoderm,93,40,0,0,0
+Epiblast,ExE mesoderm,1433,40,0,0,0
+Erythroid1,ExE mesoderm,1,40,0,0,0
+ExE ectoderm,ExE mesoderm,1578,40,0,0,0
+ExE endoderm,ExE mesoderm,872,40,0,0,0
+Allantois,Gut,1,57,0,0,0
+Blood progenitors 1,Gut,61,57,0,0,0
+Blood progenitors 2,Gut,63,57,0,0,0
+Caudal epiblast,Gut,81,57,0,0,0
+Caudal Mesoderm,Gut,9,57,0,0,0
+Caudal neurectoderm,Gut,12,57,0,0,0
+Epiblast,Gut,1433,57,0,0,0
+Erythroid1,Gut,1,57,0,0,0
+ExE ectoderm,Gut,1578,57,0,0,0
+ExE endoderm,Gut,872,57,0,0,0
+Allantois,Haematoendothelial progenitors,1,93,0,0,0
+Anterior Primitive Streak,Haematoendothelial progenitors,97,93,0,0,0
+Blood progenitors 2,Haematoendothelial progenitors,63,93,0,0,0
+Caudal epiblast,Haematoendothelial progenitors,81,93,0,0,0
+Caudal Mesoderm,Haematoendothelial progenitors,9,93,0,0,0
+Caudal neurectoderm,Haematoendothelial progenitors,12,93,0,0,0
+Def. endoderm,Haematoendothelial progenitors,93,93,0,0,0
+Epiblast,Haematoendothelial progenitors,1433,93,0,0,0
+Erythroid1,Haematoendothelial progenitors,1,93,0,0,0
+ExE ectoderm,Haematoendothelial progenitors,1578,93,0,0,0
+ExE endoderm,Haematoendothelial progenitors,872,93,0,0,0
+Gut,Haematoendothelial progenitors,57,93,0,0,0
+Allantois,Intermediate mesoderm,1,41,0,0,0
+Anterior Primitive Streak,Intermediate mesoderm,97,41,0,0,0
+Blood progenitors 1,Intermediate mesoderm,61,41,0,0,0
+Blood progenitors 2,Intermediate mesoderm,63,41,0,0,0
+Caudal neurectoderm,Intermediate mesoderm,12,41,0,0,0
+Def. endoderm,Intermediate mesoderm,93,41,0,0,0
+Epiblast,Intermediate mesoderm,1433,41,0,0,0
+Erythroid1,Intermediate mesoderm,1,41,0,0,0
+ExE ectoderm,Intermediate mesoderm,1578,41,0,0,0
+ExE endoderm,Intermediate mesoderm,872,41,0,0,0
+Gut,Intermediate mesoderm,57,41,0,0,0
+Haematoendothelial progenitors,Intermediate mesoderm,93,41,0,0,0
+Anterior Primitive Streak,Mesenchyme,97,227,0,0,0
+Blood progenitors 1,Mesenchyme,61,227,0,0,0
+Blood progenitors 2,Mesenchyme,63,227,0,0,0
+Caudal epiblast,Mesenchyme,81,227,0,0,0
+Caudal Mesoderm,Mesenchyme,9,227,0,0,0
+Caudal neurectoderm,Mesenchyme,12,227,0,0,0
+Def. endoderm,Mesenchyme,93,227,0,0,0
+Epiblast,Mesenchyme,1433,227,0,0,0
+Erythroid1,Mesenchyme,1,227,0,0,0
+ExE ectoderm,Mesenchyme,1578,227,0,0,0
+ExE endoderm,Mesenchyme,872,227,0,0,0
+Allantois,Mixed mesoderm,1,219,0,0,0
+Anterior Primitive Streak,Mixed mesoderm,97,219,0,0,0
+Blood progenitors 1,Mixed mesoderm,61,219,0,0,0
+Blood progenitors 2,Mixed mesoderm,63,219,0,0,0
+Caudal neurectoderm,Mixed mesoderm,12,219,0,0,0
+Epiblast,Mixed mesoderm,1433,219,0,0,0
+Erythroid1,Mixed mesoderm,1,219,0,0,0
+ExE ectoderm,Mixed mesoderm,1578,219,0,0,0
+ExE endoderm,Mixed mesoderm,872,219,0,0,0
+Allantois,Nascent mesoderm,1,428,0,0,0
+Blood progenitors 1,Nascent mesoderm,61,428,0,0,0
+Blood progenitors 2,Nascent mesoderm,63,428,0,0,0
+Caudal neurectoderm,Nascent mesoderm,12,428,0,0,0
+Epiblast,Nascent mesoderm,1433,428,0,0,0
+Erythroid1,Nascent mesoderm,1,428,0,0,0
+ExE ectoderm,Nascent mesoderm,1578,428,0,0,0
+ExE endoderm,Nascent mesoderm,872,428,0,0,0
+Gut,Nascent mesoderm,57,428,0,0,0
+Mesenchyme,Nascent mesoderm,227,428,0,0,0
+Allantois,Notochord,1,23,0,0,0
+Anterior Primitive Streak,Notochord,97,23,0,0,0
+Blood progenitors 1,Notochord,61,23,0,0,0
+Blood progenitors 2,Notochord,63,23,0,0,0
+Caudal epiblast,Notochord,81,23,0,0,0
+Caudal Mesoderm,Notochord,9,23,0,0,0
+Caudal neurectoderm,Notochord,12,23,0,0,0
+Epiblast,Notochord,1433,23,0,0,0
+Erythroid1,Notochord,1,23,0,0,0
+ExE ectoderm,Notochord,1578,23,0,0,0
+ExE endoderm,Notochord,872,23,0,0,0
+ExE mesoderm,Notochord,40,23,0,0,0
+Gut,Notochord,57,23,0,0,0
+Haematoendothelial progenitors,Notochord,93,23,0,0,0
+Intermediate mesoderm,Notochord,41,23,0,0,0
+Mesenchyme,Notochord,227,23,0,0,0
+Mixed mesoderm,Notochord,219,23,0,0,0
+Nascent mesoderm,Notochord,428,23,0,0,0
+Allantois,Paraxial mesoderm,1,15,0,0,0
+Anterior Primitive Streak,Paraxial mesoderm,97,15,0,0,0
+Blood progenitors 1,Paraxial mesoderm,61,15,0,0,0
+Blood progenitors 2,Paraxial mesoderm,63,15,0,0,0
+Caudal epiblast,Paraxial mesoderm,81,15,0,0,0
+Caudal Mesoderm,Paraxial mesoderm,9,15,0,0,0
+Caudal neurectoderm,Paraxial mesoderm,12,15,0,0,0
+Def. endoderm,Paraxial mesoderm,93,15,0,0,0
+Epiblast,Paraxial mesoderm,1433,15,0,0,0
+Erythroid1,Paraxial mesoderm,1,15,0,0,0
+ExE ectoderm,Paraxial mesoderm,1578,15,0,0,0
+ExE endoderm,Paraxial mesoderm,872,15,0,0,0
+ExE mesoderm,Paraxial mesoderm,40,15,0,0,0
+Gut,Paraxial mesoderm,57,15,0,0,0
+Haematoendothelial progenitors,Paraxial mesoderm,93,15,0,0,0
+Intermediate mesoderm,Paraxial mesoderm,41,15,0,0,0
+Mesenchyme,Paraxial mesoderm,227,15,0,0,0
+Notochord,Paraxial mesoderm,23,15,0,0,0
+Allantois,Parietal endoderm,1,39,0,0,0
+Anterior Primitive Streak,Parietal endoderm,97,39,0,0,0
+Blood progenitors 1,Parietal endoderm,61,39,0,0,0
+Blood progenitors 2,Parietal endoderm,63,39,0,0,0
+Caudal epiblast,Parietal endoderm,81,39,0,0,0
+Caudal Mesoderm,Parietal endoderm,9,39,0,0,0
+Caudal neurectoderm,Parietal endoderm,12,39,0,0,0
+Def. endoderm,Parietal endoderm,93,39,0,0,0
+Epiblast,Parietal endoderm,1433,39,0,0,0
+Erythroid1,Parietal endoderm,1,39,0,0,0
+ExE ectoderm,Parietal endoderm,1578,39,0,0,0
+ExE mesoderm,Parietal endoderm,40,39,0,0,0
+Gut,Parietal endoderm,57,39,0,0,0
+Haematoendothelial progenitors,Parietal endoderm,93,39,0,0,0
+Intermediate mesoderm,Parietal endoderm,41,39,0,0,0
+Mesenchyme,Parietal endoderm,227,39,0,0,0
+Mixed mesoderm,Parietal endoderm,219,39,0,0,0
+Nascent mesoderm,Parietal endoderm,428,39,0,0,0
+Notochord,Parietal endoderm,23,39,0,0,0
+Paraxial mesoderm,Parietal endoderm,15,39,0,0,0
+Allantois,PGC,1,28,0,0,0
+Anterior Primitive Streak,PGC,97,28,0,0,0
+Blood progenitors 1,PGC,61,28,0,0,0
+Blood progenitors 2,PGC,63,28,0,0,0
+Caudal neurectoderm,PGC,12,28,0,0,0
+Def. endoderm,PGC,93,28,0,0,0
+Epiblast,PGC,1433,28,0,0,0
+Erythroid1,PGC,1,28,0,0,0
+ExE ectoderm,PGC,1578,28,0,0,0
+ExE endoderm,PGC,872,28,0,0,0
+Gut,PGC,57,28,0,0,0
+Haematoendothelial progenitors,PGC,93,28,0,0,0
+Mesenchyme,PGC,227,28,0,0,0
+Notochord,PGC,23,28,0,0,0
+Paraxial mesoderm,PGC,15,28,0,0,0
+Parietal endoderm,PGC,39,28,0,0,0
+Allantois,Pharyngeal mesoderm,1,30,0,0,0
+Anterior Primitive Streak,Pharyngeal mesoderm,97,30,0,0,0
+Blood progenitors 1,Pharyngeal mesoderm,61,30,0,0,0
+Blood progenitors 2,Pharyngeal mesoderm,63,30,0,0,0
+Caudal epiblast,Pharyngeal mesoderm,81,30,0,0,0
+Caudal Mesoderm,Pharyngeal mesoderm,9,30,0,0,0
+Caudal neurectoderm,Pharyngeal mesoderm,12,30,0,0,0
+Def. endoderm,Pharyngeal mesoderm,93,30,0,0,0
+Epiblast,Pharyngeal mesoderm,1433,30,0,0,0
+Erythroid1,Pharyngeal mesoderm,1,30,0,0,0
+ExE ectoderm,Pharyngeal mesoderm,1578,30,0,0,0
+ExE endoderm,Pharyngeal mesoderm,872,30,0,0,0
+Gut,Pharyngeal mesoderm,57,30,0,0,0
+Intermediate mesoderm,Pharyngeal mesoderm,41,30,0,0,0
+Nascent mesoderm,Pharyngeal mesoderm,428,30,0,0,0
+Notochord,Pharyngeal mesoderm,23,30,0,0,0
+Parietal endoderm,Pharyngeal mesoderm,39,30,0,0,0
+PGC,Pharyngeal mesoderm,28,30,0,0,0
+Allantois,Primitive Streak,1,744,0,0,0
+Blood progenitors 1,Primitive Streak,61,744,0,0,0
+Blood progenitors 2,Primitive Streak,63,744,0,0,0
+Erythroid1,Primitive Streak,1,744,0,0,0
+ExE ectoderm,Primitive Streak,1578,744,0,0,0
+ExE endoderm,Primitive Streak,872,744,0,0,0
+ExE mesoderm,Primitive Streak,40,744,0,0,0
+Gut,Primitive Streak,57,744,0,0,0
+Haematoendothelial progenitors,Primitive Streak,93,744,0,0,0
+Mesenchyme,Primitive Streak,227,744,0,0,0
+Mixed mesoderm,Primitive Streak,219,744,0,0,0
+Notochord,Primitive Streak,23,744,0,0,0
+Paraxial mesoderm,Primitive Streak,15,744,0,0,0
+Parietal endoderm,Primitive Streak,39,744,0,0,0
+Pharyngeal mesoderm,Primitive Streak,30,744,0,0,0
+Allantois,Rostral neurectoderm,1,303,0,0,0
+Anterior Primitive Streak,Rostral neurectoderm,97,303,0,0,3.7
+Blood progenitors 1,Rostral neurectoderm,61,303,0,0,0
+Blood progenitors 2,Rostral neurectoderm,63,303,0,0,0
+Caudal Mesoderm,Rostral neurectoderm,9,303,0,0,0
+Def. endoderm,Rostral neurectoderm,93,303,0,0,0.142
+Erythroid1,Rostral neurectoderm,1,303,0,0,0
+ExE ectoderm,Rostral neurectoderm,1578,303,0,0,0
+ExE endoderm,Rostral neurectoderm,872,303,0,0,0
+ExE mesoderm,Rostral neurectoderm,40,303,0,0,0
+Gut,Rostral neurectoderm,57,303,0,0,0
+Haematoendothelial progenitors,Rostral neurectoderm,93,303,0,0,0
+Intermediate mesoderm,Rostral neurectoderm,41,303,0,0,0
+Mesenchyme,Rostral neurectoderm,227,303,0,0,0
+Nascent mesoderm,Rostral neurectoderm,428,303,0,0,0
+Notochord,Rostral neurectoderm,23,303,0,0,0
+Paraxial mesoderm,Rostral neurectoderm,15,303,0,0,0
+Parietal endoderm,Rostral neurectoderm,39,303,0,0,0
+Pharyngeal mesoderm,Rostral neurectoderm,30,303,0,0,0
+Allantois,Somitic mesoderm,1,6,0,0,0
+Anterior Primitive Streak,Somitic mesoderm,97,6,0,0,0
+Blood progenitors 1,Somitic mesoderm,61,6,0,0,0
+Blood progenitors 2,Somitic mesoderm,63,6,0,0,0
+Caudal neurectoderm,Somitic mesoderm,12,6,0,0,0
+Epiblast,Somitic mesoderm,1433,6,0,0,0
+Erythroid1,Somitic mesoderm,1,6,0,0,0
+ExE ectoderm,Somitic mesoderm,1578,6,0,0,0
+ExE endoderm,Somitic mesoderm,872,6,0,0,0
+ExE mesoderm,Somitic mesoderm,40,6,0,0,0
+Gut,Somitic mesoderm,57,6,0,0,0
+Haematoendothelial progenitors,Somitic mesoderm,93,6,0,0,0
+Mesenchyme,Somitic mesoderm,227,6,0,0,0
+Mixed mesoderm,Somitic mesoderm,219,6,0,0,0
+Notochord,Somitic mesoderm,23,6,0,0,0
+Paraxial mesoderm,Somitic mesoderm,15,6,0,0,0
+Parietal endoderm,Somitic mesoderm,39,6,0,0,0
+PGC,Somitic mesoderm,28,6,0,0,0
+Pharyngeal mesoderm,Somitic mesoderm,30,6,0,0,0
+Primitive Streak,Somitic mesoderm,744,6,0,0,0
+Rostral neurectoderm,Somitic mesoderm,303,6,0,0,0
+Allantois,Surface ectoderm,1,58,0,0,0
+Anterior Primitive Streak,Surface ectoderm,97,58,0,0,0
+Blood progenitors 1,Surface ectoderm,61,58,0,0,0
+Blood progenitors 2,Surface ectoderm,63,58,0,0,0
+Caudal neurectoderm,Surface ectoderm,12,58,0,0,6.98
+Epiblast,Surface ectoderm,1433,58,0,0,0
+Erythroid1,Surface ectoderm,1,58,0,0,0
+ExE ectoderm,Surface ectoderm,1578,58,0,0,0
+ExE endoderm,Surface ectoderm,872,58,0,0,0
+ExE mesoderm,Surface ectoderm,40,58,0,0,0
+Haematoendothelial progenitors,Surface ectoderm,93,58,0,0,0
+Intermediate mesoderm,Surface ectoderm,41,58,0,0,0.193
+Notochord,Surface ectoderm,23,58,0,0,0
+Paraxial mesoderm,Surface ectoderm,15,58,0,0,0
+Parietal endoderm,Surface ectoderm,39,58,0,0,0
+Pharyngeal mesoderm,Surface ectoderm,30,58,0,0,0
+Somitic mesoderm,Surface ectoderm,6,58,0,0,0
+Allantois,Visceral endoderm,1,223,0,0,0
+Anterior Primitive Streak,Visceral endoderm,97,223,0,0,0
+Blood progenitors 1,Visceral endoderm,61,223,0,0,0
+Blood progenitors 2,Visceral endoderm,63,223,0,0,0
+Caudal epiblast,Visceral endoderm,81,223,0,0,0
+Caudal Mesoderm,Visceral endoderm,9,223,0,0,0
+Caudal neurectoderm,Visceral endoderm,12,223,0,0,0
+Epiblast,Visceral endoderm,1433,223,0,0,0
+Erythroid1,Visceral endoderm,1,223,0,0,0
+ExE ectoderm,Visceral endoderm,1578,223,0,0,0
+ExE mesoderm,Visceral endoderm,40,223,0,0,0
+Haematoendothelial progenitors,Visceral endoderm,93,223,0,0,0
+Intermediate mesoderm,Visceral endoderm,41,223,0,0,0
+Mesenchyme,Visceral endoderm,227,223,0,0,0
+Mixed mesoderm,Visceral endoderm,219,223,0,0,0
+Nascent mesoderm,Visceral endoderm,428,223,0,0,0
+Notochord,Visceral endoderm,23,223,0,0,0
+Paraxial mesoderm,Visceral endoderm,15,223,0,0,0
+Parietal endoderm,Visceral endoderm,39,223,0,0,0
+PGC,Visceral endoderm,28,223,0,0,0
+Pharyngeal mesoderm,Visceral endoderm,30,223,0,0,0
+Primitive Streak,Visceral endoderm,744,223,0,0,0
+Rostral neurectoderm,Visceral endoderm,303,223,0,0,0
+Somitic mesoderm,Visceral endoderm,6,223,0,0,0
+Surface ectoderm,Visceral endoderm,58,223,0,0,0

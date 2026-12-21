@@ -1,0 +1,12 @@
+display,marks,cells_per_mark_median,coverage,label_fidelity,purity_mean,recall_min,worst_type,composition_err,pos_med,pos_p95,where_what_25,where_what_50,overlap_r,overlap_half_r,marks_rarest_type,sec
+BubbleMAP (default),7574,18,1,1,1,1,megakaryocyte,0,0.5198,0.8586,0.04527,0.1305,0.6027,0.2918,22,4.5
+HexMAP majority (default size),673,500,1,0.9186,0.9237,0.7294,epithelial cell,0.01097,1.226,1.938,0.2148,0.5776,0,0,3,0.39
+"Hexagons, same no. of marks (label-blind; density 178)",7612,46,1,0.9268,0.9355,0.7331,malignant cell,0.006322,0.3514,0.5455,0.07311,0.1293,0.01186,1.786e-05,15,
+"Hexagons, 4 x the marks (label-blind; density 369)",30370,11,1,0.9305,0.9426,0.7466,malignant cell,0.006098,0.162,0.2621,0.05293,0.07165,0.129,0.04896,36,
+"Hexagon x cell type, same no. of marks (label-aware; density 137)",7561,33,1,1,1,1,megakaryocyte,0,0.4541,0.7079,0.039,0.06679,0.6057,0.4382,26,
+"k-means, same no. of marks (label-blind)",7574,51,1,0.9267,0.9264,0.7402,malignant cell,0.005177,0.2888,0.5777,0.06509,0.105,0.05156,0.001031,1,29.83
+"k-means within cell type, same no. of marks (label-aware)",7574,45,1,1,1,1,megakaryocyte,0,0.3312,0.6812,0.03113,0.07931,0.2772,0.1388,22,4.94
+One mark per cell type (PAGA node scale),11,28780,1,1,1,1,megakaryocyte,0,10.68,22.04,0.969,0.9921,0,0,1,
+"Random subsample, same no. of marks (each dot = N/M cells)",7574,1,0.01932,,1,,megakaryocyte,0.01292,0,0,0.09826,0.1844,0.1933,0.08608,0,
+schex hexagons (label-blind; nbins 107),7608,47,1,0.9267,0.9354,0.7331,malignant cell,0.005919,0.3507,0.5111,0.07267,0.1287,0.01326,1.786e-05,14,
+"Metacells (SuperCell) on the UMAP, same no. of marks (label-blind)",7574,49,1,0.9257,0.9265,0.7407,malignant cell,0.004322,0.3213,0.7887,0.07157,0.1218,0.05501,0.005648,3,907.2

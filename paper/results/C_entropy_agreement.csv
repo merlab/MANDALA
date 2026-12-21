@@ -1,0 +1,22 @@
+m1,m2,kind,n,spearman,spearman_mixed_only,auc_m1_finds_mixed,auc_m2_finds_mixed
+MagnicMAP 2.5%,MagnicMAP 1%,MANDALA vs MANDALA,391963,0.899,0.757,0.968,0.993
+MagnicMAP 2.5%,MagnicMAP 0.5%,MANDALA vs MANDALA,391963,0.844,0.63,0.968,0.995
+MagnicMAP 2.5%,HexMAP,MANDALA vs MANDALA,391949,0.865,0.708,0.968,0.984
+MagnicMAP 2.5%,kNN entropy k=30,MANDALA vs reference,391963,0.726,0.433,0.968,
+MagnicMAP 2.5%,kNN entropy k=90,MANDALA vs reference,391963,0.771,0.545,0.968,0.997
+MagnicMAP 2.5%,LISI,MANDALA vs reference,391963,0.733,0.31,0.968,0.996
+MagnicMAP 1%,MagnicMAP 0.5%,MANDALA vs MANDALA,391963,0.976,0.942,0.993,0.995
+MagnicMAP 1%,HexMAP,MANDALA vs MANDALA,391949,0.956,0.84,0.993,0.984
+MagnicMAP 1%,kNN entropy k=30,MANDALA vs reference,391963,0.791,0.696,0.993,
+MagnicMAP 1%,kNN entropy k=90,MANDALA vs reference,391963,0.863,0.85,0.993,0.997
+MagnicMAP 1%,LISI,MANDALA vs reference,391963,0.824,0.584,0.993,0.996
+MagnicMAP 0.5%,HexMAP,MANDALA vs MANDALA,391949,0.934,0.787,0.995,0.984
+MagnicMAP 0.5%,kNN entropy k=30,MANDALA vs reference,391963,0.815,0.772,0.995,
+MagnicMAP 0.5%,kNN entropy k=90,MANDALA vs reference,391963,0.898,0.92,0.995,0.997
+MagnicMAP 0.5%,LISI,MANDALA vs reference,391963,0.862,0.662,0.995,0.996
+HexMAP,kNN entropy k=30,MANDALA vs reference,391949,0.771,0.567,0.984,
+HexMAP,kNN entropy k=90,MANDALA vs reference,391949,0.833,0.693,0.984,0.997
+HexMAP,LISI,MANDALA vs reference,391949,0.795,0.467,0.984,0.996
+kNN entropy k=30,kNN entropy k=90,reference vs reference,391963,0.887,0.806,,0.997
+kNN entropy k=30,LISI,reference vs reference,391963,0.887,0.765,,0.996
+kNN entropy k=90,LISI,reference vs reference,391963,0.957,0.684,0.997,0.996

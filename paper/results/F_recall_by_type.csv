@@ -1,0 +1,30 @@
+type,cells,BubbleMAP (default),"Hexagons, same no. of marks (label-blind; density 102)","Metacells (SuperCell) built on the PCA, drawn on the UMAP"
+Allantois,1,1,1,0
+Erythroid1,1,1,1,0
+Somitic mesoderm,6,1,0.8333,0.8333
+Caudal Mesoderm,9,1,0.5556,0
+Caudal neurectoderm,12,1,0.75,0.6667
+Paraxial mesoderm,15,1,0.9333,0.8
+Notochord,23,1,0.9565,0.8696
+PGC,28,1,0.6429,0.75
+Pharyngeal mesoderm,30,1,0.9333,0.6667
+Parietal endoderm,39,1,1,1
+ExE mesoderm,40,1,0.55,0.775
+Intermediate mesoderm,41,1,0.7317,0.3902
+Gut,57,1,0.9298,0.7719
+Surface ectoderm,58,1,0.7931,0.8276
+Blood progenitors 1,61,1,0.9836,0.8525
+Blood progenitors 2,63,1,0.9841,0.9365
+Caudal epiblast,81,1,0.8765,0.8395
+Def. endoderm,93,1,0.957,0.8387
+Haematoendothelial progenitors,93,1,0.914,0.914
+Anterior Primitive Streak,97,1,0.7938,0.8247
+Mixed mesoderm,219,1,0.7717,0.8082
+Visceral endoderm,223,1,1,0.9865
+Mesenchyme,227,1,0.9648,0.9471
+Rostral neurectoderm,303,1,0.7129,0.7756
+Nascent mesoderm,428,1,0.9486,0.8972
+Primitive Streak,744,1,0.8737,0.8051
+ExE endoderm,872,1,0.9977,0.9954
+Epiblast,1433,1,0.9714,0.9484
+ExE ectoderm,1578,1,1,1

@@ -1,0 +1,11 @@
+quantity,value
+PAGA computed by,"scanpy 1.12.6, anndata 0.13.5"
+pairs of cell types,55
+pairs with any connecting edge,50
+"scanpy vs R re-implementation, Pearson over pairs",0.9992
+"scanpy vs R re-implementation, Spearman over pairs",0.9948
+"Spearman, PAGA connectivity vs HexMAP co-occurrence (same embedding: expected to be high)",0.988
+share of kNN edges that join two cell types,0.1016
+"of those, share with an end at >= 0.5 bits: MagnicMAP 2.5% | 1% | kNN entropy k=30",0.929 | 0.896 | 0.88
+same for edges within one cell type: MagnicMAP 2.5% | 1% | kNN entropy k=30,0.246 | 0.166 | 0.147
+pairs with PAGA connectivity >= 0.5 whose edges lie on flat ground (median < 0.1 bits at 1%),megakaryocyte - neutrophil

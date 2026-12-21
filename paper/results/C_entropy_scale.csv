@@ -1,0 +1,4 @@
+landscape,cells,grid_vs_exact_max_bits,grid_vs_exact_p99_bits,grid_vs_exact_median_bits,spearman_knn30,spearman_knn90,spearman_knn1000,spearman_knn5000
+MagnicMAP 2.5%,2000,0.018,0.007,3e-04,0.73,0.778,0.904,0.961
+MagnicMAP 1%,2000,0.085,0.026,9e-04,0.785,0.862,0.976,0.842
+MagnicMAP 0.5%,2000,0.211,0.055,0.0036,0.798,0.889,0.938,0.79

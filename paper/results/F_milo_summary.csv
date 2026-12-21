@@ -1,0 +1,4 @@
+shown_by,neighbourhoods,significant_FDR10,cells_with_a_value,median_cells_per_mark,spearman_with_logFC,same_direction_among_significant
+neighbourhood's own share (by construction),449,197,1,,0.977,1
+"BubbleMAP bubbles, other cells of the bubble",449,197,0.938,3,0.934,1
+"hexagons (HexMAP size), other cells of the hexagon",449,197,0.993,10,0.886,0.97

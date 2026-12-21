@@ -1,0 +1,10 @@
+display,cells_visible,cells_under_own_colour,worst_type,worst_type_under_own_colour,cells_sharing_pixel_with_other_type,area_over_cells_rarest,area_over_cells_commonest
+"Scatter, 500 px, random order (expected)",0.2869,0.9255,malignant cell,0.7402,0.1893,1.638,0.7762
+"Scatter, 500 px, object order",0.2869,0.9218,malignant cell,0.7155,,,
+"Scatter, 500 px, cell types drawn in alphabetical order",0.2869,0.9047,epithelial cell,0.4014,,,
+"Scatter, 1000 px, random order (expected)",0.6449,0.9618,malignant cell,0.8656,0.08309,1.186,0.8929
+"Scatter, 1000 px, object order",0.6449,0.9609,epithelial cell,0.8605,,,
+"Scatter, 1000 px, cell types drawn in alphabetical order",0.6449,0.9579,epithelial cell,0.7369,,,
+"Scatter, 2000 px, random order (expected)",0.8847,0.9875,malignant cell,0.9561,0.02563,1.033,0.9676
+"Scatter, 2000 px, object order",0.8847,0.9874,epithelial cell,0.9537,,,
+"Scatter, 2000 px, cell types drawn in alphabetical order",0.8847,0.9871,epithelial cell,0.9202,,,

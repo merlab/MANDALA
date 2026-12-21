@@ -1,0 +1,6 @@
+"method","cells","runs","sec","sec_min","sec_max","total_mb","extra_mb","extra_mb_max","R","cpu","cores"
+"BubbleMAP_count",391963,9,3.44,2.96,4.41,1192,484,688,"4.4.3","Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",32
+"BubbleMAP_gene",391963,9,3.03,2.92,4.21,1192,409,682,"4.4.3","Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",32
+"BubbleMAP3D",391963,5,14.09,13.85,15.33,1372,601,712,"4.4.3","Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",32
+"HexMAP",391963,3,0.34,0.34,0.37,1098,314,353,"4.4.3","Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",32
+"MagnicMAP",391963,3,2.71,2.66,3.4,1495,689,745,"4.4.3","Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",32
