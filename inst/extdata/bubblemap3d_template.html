@@ -208,11 +208,12 @@ canvas.dragging{cursor:grabbing}
   </div>
   <div class="elev">
     <label for="figw"><span>Figure width (in)</span><span id="ptNote"></span></label>
-    <input class="slider" type="range" id="figw" min="30" max="180" value="70">
+    <input class="slider" type="range" id="figw" min="15" max="180" value="70">
   </div>
   <button class="tbtn" id="pts" hidden>Original points</button>
   <button class="tbtn" id="savepdf">Save PDF (vector)</button>
   <button class="tbtn" id="save" style="margin-top:10px">Save 300 dpi PNG</button>
+  <button class="tbtn" id="save600">Save 600 dpi PNG</button>
   <button class="tbtn" id="flat">Flat view</button>
 </div>
 
@@ -442,9 +443,9 @@ function regroup(radius, minGroup){
    resolved at the export size, not interpolated from the screen bitmap. */
 let exporting = false;
 
-function exportScale(){
+function exportScale(dpi = 300){
   const inches = +document.getElementById("figw").value / 10;
-  return { inches, scale: inches * 300 / W };
+  return { inches, scale: inches * dpi / W };
 }
 function updatePtNote(){
   const { inches } = exportScale();
@@ -480,9 +481,49 @@ function drawExportLegend(){
   ctx.textBaseline = "alphabetic";
 }
 
-function savePNG(){
-  const btn = document.getElementById("save");
-  const { inches, scale } = exportScale();
+/* A canvas PNG records no resolution, so programs that place it (Word,
+   Affinity, InDesign, a journal's checks) read it as 72 or 96 dpi. A pHYs
+   chunk right after IHDR records the dpi it was drawn at. */
+const CRC_TABLE = (()=>{
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes){
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function pngWithDpi(blob, dpi){
+  const src = new Uint8Array(await blob.arrayBuffer());
+  const ppm = Math.round(dpi / 0.0254);          // pixels per metre
+  const chunk = new Uint8Array(21);              // length, "pHYs", 9 data bytes, CRC
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9);
+  chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+  dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  for (let i = 8; i + 8 <= src.length; ){        // already has one: leave it
+    const v = new DataView(src.buffer, i, 8);
+    if (v.getUint32(4) === 0x70485973) return blob;
+    if (v.getUint32(4) === 0x49444154) break;    // IDAT
+    i += 12 + v.getUint32(0);
+  }
+  const at = 8 + 12 + 13;                        // signature, then IHDR
+  const out = new Uint8Array(src.length + chunk.length);
+  out.set(src.subarray(0, at), 0);
+  out.set(chunk, at);
+  out.set(src.subarray(at), at + chunk.length);
+  return new Blob([out], { type: "image/png" });
+}
+
+function savePNG(dpi, id){
+  const btn = document.getElementById(id);
+  const { inches, scale } = exportScale(dpi);
   const prev = btn.textContent;
   btn.textContent = "Rendering\u2026";
   setTimeout(()=>{
@@ -494,11 +535,12 @@ function savePNG(){
     draw();
     drawExportLegend();
     exporting = false;
-    stage.toBlob(blob=>{
+    stage.toBlob(async blob=>{
+      try { blob = await pngWithDpi(blob, dpi); } catch (e) {}
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "BubbleMAP" + (flat ? "2D" : "3D") + "_" + G[gi] + "_" +
-                   inches.toFixed(1).replace(".","p") + "in_300dpi.png";
+                   inches.toFixed(1).replace(".","p") + "in_" + dpi + "dpi.png";
       a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
       DPR = oldDPR;
@@ -1586,7 +1628,8 @@ document.querySelectorAll("#fstyle button").forEach(btn=>{
 
 const figwEl = document.getElementById("figw");
 figwEl.oninput = ()=>{ updatePtNote(); draw(); };
-document.getElementById("save").onclick = savePNG;
+document.getElementById("save").onclick = () => savePNG(300, "save");
+document.getElementById("save600").onclick = () => savePNG(600, "save600");
 document.getElementById("savepdf").onclick = savePDF;
 
 const flatBtn = document.getElementById("flat");

@@ -497,7 +497,7 @@ BubbleMAP3D <- function(
 
   json <- jsonlite::toJSON(payload, auto_unbox = TRUE, digits = 6,
                            null = "null", na = "null")
-  html <- paste(readLines(template, warn = FALSE), collapse = "\n")
+  html <- paste(readLines(template, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   html <- sub("__DATA__", json, html, fixed = TRUE)
 
   if (is.null(file)) file <- tempfile("BubbleMAP3D_", fileext = ".html")

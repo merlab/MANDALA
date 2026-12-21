@@ -235,8 +235,8 @@ BubbleMAP3D(
 
 All markers are computed at once, so switching between them in the viewer is
 instant. In the viewer: drag to rotate, scroll to zoom, click a legend swatch to
-recolour a type or a row to hide it, and export vector PDF or 300 dpi PNG at a
-chosen figure width.
+recolour a type or a row to hide it, and export vector PDF or a 300 or 600 dpi
+PNG at a chosen figure width.
 
 ## Why a bubble mean makes sparse markers usable
 
